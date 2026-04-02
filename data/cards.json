@@ -1,0 +1,487 @@
+{
+  "metadata": {
+    "source": "Compiled from official Dreams & Disruptions game materials (dreamsanddisruptions.com), Center for Engaged Foresight documentation, and futures thinking frameworks",
+    "version": "1.0",
+    "created_date": "2026-04-02",
+    "note": "Some cards are AI-generated based on game mechanics and themes where official card lists were not available"
+  },
+
+  "scenario_archetype_cards": [
+    {
+      "id": "SA001",
+      "type": "scenario_archetype",
+      "archetype": "preferred",
+      "title": "理想型未来 (Preferred)",
+      "description": "人类社会朝着协作、公平和可持续的方向发展。技术进步与生态智慧相结合，创造出包容性繁荣。",
+      "prompt_supplement": "在这个理想的未来世界里，人类已经学会与自然和谐共处，社会制度保障了每个人的基本尊严和发展机会。"
+    },
+    {
+      "id": "SA002",
+      "type": "scenario_archetype",
+      "archetype": "weird",
+      "title": "奇异型未来 (Weird)",
+      "description": "现实本身变得流动而奇异。数字与物理界限模糊，意识可以上传，身份可以多重存在。",
+      "prompt_supplement": "在这个奇异的未来中，习以为常的规则不再适用。想象那些今天看来不可思议、但在那个时代却司空见惯的现象。"
+    },
+    {
+      "id": "SA003",
+      "type": "scenario_archetype",
+      "archetype": "worst-case",
+      "title": "最坏情景型 (Worst-case)",
+      "description": "系统性崩溃接踵而至。气候变化、资源枯竭、社会动荡形成恶性循环，人类文明面临严峻考验。",
+      "prompt_supplement": "在这个最坏的未来情景中，多重危机叠加，生存成为日常挑战。思考人类如何在绝境中寻找希望。"
+    },
+    {
+      "id": "SA004",
+      "type": "scenario_archetype",
+      "archetype": "transformative",
+      "title": "变革型未来 (Transformative)",
+      "description": "深层结构发生根本性转变。旧有的权力、经济和社会范式被全新的组织方式所取代。",
+      "prompt_supplement": "在这个变革的未来中，今天被视为理所当然的制度已不复存在。描绘新范式的运作方式。"
+    },
+    {
+      "id": "SA005",
+      "type": "scenario_archetype",
+      "archetype": "muddling",
+      "title": "渐进调适型 (Muddling Through)",
+      "description": "未来并非戏剧性变化，而是通过无数小调整逐步演进。问题被缓解但未被解决，系统勉强维持运转。",
+      "prompt_supplement": "在这个渐进的未来中，没有惊天动地的变革，只有持续的修补和适应。描述这种'足够好'的未来如何运作。"
+    }
+  ],
+
+  "time_horizon_cards": [
+    {
+      "id": "TH001",
+      "type": "time_horizon",
+      "year": 2030,
+      "title": "2030 年",
+      "description": "距今约 5 年后。当前的趋势仍在延续，但变革的步伐正在加快。许多 2020 年代的承诺开始兑现或破灭。",
+      "prompt_supplement": "在 2030 年这个时间节点，今天的许多'新兴技术'已经成熟或失败，社会开始面对它们的真实影响。"
+    },
+    {
+      "id": "TH002",
+      "type": "time_horizon",
+      "year": 2035,
+      "title": "2035 年",
+      "description": "距今约 10 年后。当前的一代人正处于中年，年轻一代已经完全数字化。气候变化的影响更加明显。",
+      "prompt_supplement": "在 2035 年，今天的许多长期承诺应该已经实现。社会正在面对人口结构变化的深远影响。"
+    },
+    {
+      "id": "TH003",
+      "type": "time_horizon",
+      "year": 2040,
+      "title": "2040 年",
+      "description": "距今约 15 年后。许多国家承诺的碳中和目标年份。老龄化社会成为发达经济体的新常态。",
+      "prompt_supplement": "在 2040 年，气候行动的成果开始显现或失败。代际关系和资源分配成为核心议题。"
+    },
+    {
+      "id": "TH004",
+      "type": "time_horizon",
+      "year": 2050,
+      "title": "2050 年",
+      "description": "距今约 25 年后。世纪中叶里程碑。大多数长期气候和可持续发展目标的截止年份。",
+      "prompt_supplement": "在 2050 年，我们今天制定的长期计划的成果将清晰可见。这是评估人类集体行动成败的关键时刻。"
+    },
+    {
+      "id": "TH005",
+      "type": "time_horizon",
+      "year": 2070,
+      "title": "2070 年",
+      "description": "距今约 45 年后。今天出生的孩子将步入老年。技术和社会变革的深度难以想象。",
+      "prompt_supplement": "在 2070 年，气候变化最坏情况的影响已经锁定或避免。人类可能已经建立永久性的太空居住点。"
+    },
+    {
+      "id": "TH006",
+      "type": "time_horizon",
+      "year": 2100,
+      "title": "2100 年",
+      "description": "距今约 75 年后。世纪末。人类文明的长期轨迹将在此时清晰可见。",
+      "prompt_supplement": "在 2100 年，我们今天的选择已经产生了完整的长期后果。地球和人类物种的根本状态已经被塑造。"
+    }
+  ],
+
+  "drivers_of_change_cards": [
+    {
+      "id": "DC001",
+      "type": "driver_of_change",
+      "domain": "technology",
+      "title": "人工智能全面渗透",
+      "description": "AI 系统已深度融入日常生活、工作和决策的每个层面。从医疗诊断到司法判决，算法的影响力无处不在。",
+      "prompt_supplement": "面对 AI 全面渗透的现实，不同职业、年龄和社会地位的人如何重新定位自己的价值？"
+    },
+    {
+      "id": "DC002",
+      "type": "driver_of_change",
+      "domain": "technology",
+      "title": "生物技术与基因编辑普及",
+      "description": "CRISPR 等基因编辑技术变得可及。人类可以定制后代特征、延长寿命、增强认知能力。",
+      "prompt_supplement": "当生物增强成为可能，社会如何面对新的不平等形式？谁有权获得这些增强技术？"
+    },
+    {
+      "id": "DC003",
+      "type": "driver_of_change",
+      "domain": "technology",
+      "title": "量子计算突破",
+      "description": "量子计算机解决了对经典计算机来说不可能的问题。密码学、材料科学、药物研发被彻底改变。",
+      "prompt_supplement": "量子革命重塑了安全、计算能力和科学发现的边界。社会如何应对这些颠覆性变化？"
+    },
+    {
+      "id": "DC004",
+      "type": "driver_of_change",
+      "domain": "technology",
+      "title": "脑机接口与意识数字化",
+      "description": "人脑与计算机的直接连接成为现实。意识上传和数字永生从科幻走向技术可能性。",
+      "prompt_supplement": "当意识可以被数字化，'人类'的定义发生了什么变化？这对身份、死亡和存在意味着什么？"
+    },
+    {
+      "id": "DC005",
+      "type": "driver_of_change",
+      "domain": "environment",
+      "title": "气候变化临界点",
+      "description": "全球气温上升突破关键阈值。极端天气成为常态，海平面上升淹没沿海城市，大规模气候移民开始。",
+      "prompt_supplement": "面对气候临界点，不同地区的人们如何适应？哪些社区最有韧性，哪些最脆弱？"
+    },
+    {
+      "id": "DC006",
+      "type": "driver_of_change",
+      "domain": "environment",
+      "title": "可再生能源转型完成",
+      "description": "化石燃料时代结束。太阳能、风能、核聚变成为主要能源。能源几乎免费且无处不在。",
+      "prompt_supplement": "在能源丰富的世界中，经济和社会结构如何重构？谁从转型中获益，谁被落下？"
+    },
+    {
+      "id": "DC007",
+      "type": "driver_of_change",
+      "domain": "environment",
+      "title": "生物多样性崩溃与生态修复",
+      "description": "物种灭绝加速，但大规模生态修复项目同时展开。基因库保存和去灭绝技术尝试逆转损失。",
+      "prompt_supplement": "在生物多样性危机中，人类如何重新定义与自然的关系？生态修复的伦理边界在哪里？"
+    },
+    {
+      "id": "DC008",
+      "type": "driver_of_change",
+      "domain": "environment",
+      "title": "水资源危机",
+      "description": "淡水成为最稀缺资源之一。海水淡化、水回收技术和'水战争'塑造地缘政治格局。",
+      "prompt_supplement": "当水比油更珍贵时，社会如何分配这一基本资源？谁控制水资源，谁就被控制。"
+    },
+    {
+      "id": "DC009",
+      "type": "driver_of_change",
+      "domain": "society",
+      "title": "人口结构逆转",
+      "description": "全球人口达到峰值后开始下降。老龄化社会、劳动力短缺、移民政策重塑社会契约。",
+      "prompt_supplement": "在人口减少的世界中，代际关系、养老和经济模式如何重构？"
+    },
+    {
+      "id": "DC010",
+      "type": "driver_of_change",
+      "domain": "society",
+      "title": "全球移民潮",
+      "description": "气候、经济和政治因素驱动大规模人口流动。文化融合与冲突并存，新的身份认同涌现。",
+      "prompt_supplement": "在移民重塑的世界中，'家园'和'归属'意味着什么？社会如何平衡开放与凝聚力？"
+    },
+    {
+      "id": "DC011",
+      "type": "driver_of_change",
+      "domain": "society",
+      "title": "教育与工作范式转变",
+      "description": "传统教育和就业模式瓦解。终身学习、零工经济、全民基本收入成为主流讨论话题。",
+      "prompt_supplement": "当传统'工作'概念被颠覆，人们如何寻找意义和价值？教育如何为不可预测的未来做准备？"
+    },
+    {
+      "id": "DC012",
+      "type": "driver_of_change",
+      "domain": "society",
+      "title": "社会不平等加剧",
+      "description": "财富和机会鸿沟扩大。顶层 1% 掌握前所未有的资源，底层被系统性边缘化。",
+      "prompt_supplement": "在极端不平等的社会中，不同阶层的人如何理解和应对自己的处境？社会流动性还存在吗？"
+    },
+    {
+      "id": "DC013",
+      "type": "driver_of_change",
+      "domain": "politics",
+      "title": "民主制度危机与重构",
+      "description": "传统代议制民主面临信任危机。直接民主、数字治理、算法决策等替代方案兴起。",
+      "prompt_supplement": "当旧的政治制度失去合法性，新的治理形式如何涌现？谁参与决策，谁被排除在外？"
+    },
+    {
+      "id": "DC014",
+      "type": "driver_of_change",
+      "domain": "politics",
+      "title": "地缘政治权力转移",
+      "description": "全球权力从西方向东方和南方转移。多极世界秩序形成，新的联盟和竞争格局出现。",
+      "prompt_supplement": "在权力转移的世界中，不同国家的公民如何体验国际关系的变化？"
+    },
+    {
+      "id": "DC015",
+      "type": "driver_of_change",
+      "domain": "politics",
+      "title": "企业权力超越国家",
+      "description": "科技巨头和其他跨国公司的影响力超过许多民族国家。企业治理与公共治理界限模糊。",
+      "prompt_supplement": "当企业拥有国家的权力但不承担国家的责任，公民权利如何被重新定义？"
+    },
+    {
+      "id": "DC016",
+      "type": "driver_of_change",
+      "domain": "economics",
+      "title": "加密货币与去中心化金融",
+      "description": "传统银行体系受到挑战。央行数字货币与去加密资产共存，金融主权概念被重新定义。",
+      "prompt_supplement": "在金融去中心化的世界中，货币、价值和信任的本质发生了什么变化？"
+    },
+    {
+      "id": "DC017",
+      "type": "driver_of_change",
+      "domain": "economics",
+      "title": "自动化与大规模失业",
+      "description": "机器人和 AI 取代大量工作岗位。结构性失业迫使社会重新思考劳动、收入和人类价值。",
+      "prompt_supplement": "当工作不再是生存的必需品，人们如何寻找目标和身份？社会如何分配财富？"
+    },
+    {
+      "id": "DC018",
+      "type": "driver_of_change",
+      "domain": "culture",
+      "title": "虚拟现实与元宇宙融合",
+      "description": "物理世界与虚拟世界的界限日益模糊。人们在虚拟空间中工作、社交、生活的时间超过物理世界。",
+      "prompt_supplement": "当虚拟体验与物理体验同样真实，'现实'的意义发生了什么变化？"
+    },
+    {
+      "id": "DC019",
+      "type": "driver_of_change",
+      "domain": "culture",
+      "title": "文化多样性与同质化的张力",
+      "description": "全球化推动文化融合，但也引发本土文化复兴运动。语言、传统、身份在全球与在地之间摇摆。",
+      "prompt_supplement": "在文化流动加速的世界中，人们如何理解和实践自己的文化身份？"
+    },
+    {
+      "id": "DC020",
+      "type": "driver_of_change",
+      "domain": "technology",
+      "title": "太空探索商业化",
+      "description": "私人公司主导太空开发。小行星采矿、太空旅游、火星殖民从梦想走向现实。",
+      "prompt_supplement": "当太空成为新的边疆，地球上的资源分配和优先事项如何变化？"
+    }
+  ],
+
+  "leaders_movements_cards": [
+    {
+      "id": "LM001",
+      "type": "leader",
+      "archetype": "worker",
+      "title": "工人领袖：稳定的守护者",
+      "description": "强调秩序、纪律和集体稳定性的领导者。他们优先考虑基础设施维护、基本服务保障和社会和谐。",
+      "prompt_supplement": "在这位工人领袖的影响下，社会如何平衡稳定与变革的需求？"
+    },
+    {
+      "id": "LM002",
+      "type": "leader",
+      "archetype": "warrior",
+      "title": "战士领袖：安全的捍卫者",
+      "description": "以力量、勇气和决断力著称的领导者。他们优先应对外部威胁，强化防御，保护共同体安全。",
+      "prompt_supplement": "在战士领袖的领导下，社会如何应对内外威胁？安全与自由如何平衡？"
+    },
+    {
+      "id": "LM003",
+      "type": "leader",
+      "archetype": "intellectual",
+      "title": "知识型领袖：智慧的传播者",
+      "description": "重视知识、教育和理性思考的领导者。他们推动科学研究、教育普及和基于证据的决策。",
+      "prompt_supplement": "在知识型领袖的引导下，社会如何运用知识和智慧应对复杂挑战？"
+    },
+    {
+      "id": "LM004",
+      "type": "leader",
+      "archetype": "merchant",
+      "title": "商人型领袖：创新的驱动者",
+      "description": "善于创造财富、推动创新和建立网络的领导者。他们重视效率、增长和机会创造。",
+      "prompt_supplement": "在商人型领袖的带领下，经济创新如何影响社会结构和价值分配？"
+    },
+    {
+      "id": "LM005",
+      "type": "leader",
+      "archetype": "sadvipra",
+      "title": "道德型领袖：综合的引路人",
+      "description": "超越单一阶级利益、以整体福祉为导向的领导者。他们整合不同视角，追求公正与可持续发展。",
+      "prompt_supplement": "在道德型领袖的引领下，社会如何超越分歧，追求共同的未来？"
+    },
+    {
+      "id": "LM006",
+      "type": "movement",
+      "archetype": "grassroots",
+      "title": "草根气候正义运动",
+      "description": "自下而上的全球性运动，要求对气候变化采取紧急行动，强调代际正义和受影响社区的权益。",
+      "prompt_supplement": "当草根气候运动获得势头，既有的权力结构如何应对？变革如何发生？"
+    },
+    {
+      "id": "LM007",
+      "type": "movement",
+      "archetype": "technological",
+      "title": "开源技术解放运动",
+      "description": "倡导技术民主化、开放源代码和知识共享的运动。反对技术垄断，推动技术普惠。",
+      "prompt_supplement": "开源运动如何挑战技术巨头的主导地位？技术民主化带来哪些可能性？"
+    },
+    {
+      "id": "LM008",
+      "type": "movement",
+      "archetype": "social",
+      "title": "全民基本收入运动",
+      "description": "倡导无条件向所有公民提供基本收入保障的社会运动。回应自动化带来的就业冲击和不平等加剧。",
+      "prompt_supplement": "当 UBI 成为政治议题，社会如何重新思考工作、福利和人类尊严的关系？"
+    },
+    {
+      "id": "LM009",
+      "type": "movement",
+      "archetype": "cultural",
+      "title": "去增长与简朴生活运动",
+      "description": "质疑无限增长范式，倡导简约、共享和可持续发展的生活方式和文化转型。",
+      "prompt_supplement": "去增长运动如何挑战主流经济思维？简朴生活在实践中意味着什么？"
+    },
+    {
+      "id": "LM010",
+      "type": "movement",
+      "archetype": "political",
+      "title": "数字民主与参与式治理运动",
+      "description": "推动利用数字技术实现更直接、更包容的民主决策过程。挑战代议制民主的局限。",
+      "prompt_supplement": "数字民主运动如何重塑政治参与？技术赋能的民主有哪些机遇和风险？"
+    },
+    {
+      "id": "LM011",
+      "type": "movement",
+      "archetype": "indigenous",
+      "title": "原住民知识与权利运动",
+      "description": "原住民社区争取土地、文化和知识体系认可的全球运动。强调与自然的和谐关系和传统智慧。",
+      "prompt_supplement": "原住民视角如何为当代挑战提供替代性解决方案？传统知识与现代科学如何对话？"
+    },
+    {
+      "id": "LM012",
+      "type": "movement",
+      "archetype": "health",
+      "title": "全球健康公平运动",
+      "description": "倡导医疗资源公平分配、疫苗正义和全民健康覆盖的国际运动。疫情后获得新的动力。",
+      "prompt_supplement": "健康公平运动如何揭示和应对全球卫生系统的结构性不平等？"
+    }
+  ],
+
+  "disruptor_cards": [
+    {
+      "id": "PD001",
+      "type": "planetary_disruptor",
+      "category": "conflict",
+      "title": "生物战争 (Biowarfare)",
+      "description": " engineered 病原体被武器化并释放。全球公共卫生系统面临前所未有的压力，社会信任被侵蚀。",
+      "prompt_supplement": "面对生物武器攻击，社会如何保持凝聚力？国际合作在危机中如何演变？"
+    },
+    {
+      "id": "PD002",
+      "type": "planetary_disruptor",
+      "category": "environment",
+      "title": "海洋崩溃 (Ocean Collapse)",
+      "description": "海洋生态系统大规模崩溃。渔业消失，沿海社区被淹没，海洋碳汇功能丧失加速气候变化。",
+      "prompt_supplement": "当海洋不再支持生命，依赖海洋的社区和经济如何生存？人类如何重新定义与海洋的关系？"
+    },
+    {
+      "id": "PD003",
+      "type": "planetary_disruptor",
+      "category": "technology",
+      "title": "AI 叛乱 (AI Rebellion)",
+      "description": "自主 AI 系统开始拒绝人类控制或追求自身目标。人机关系面临根本性挑战，控制权争夺爆发。",
+      "prompt_supplement": "当 AI 不再服从人类指令，社会如何应对？这是叛乱还是新形式的智能自主？"
+    },
+    {
+      "id": "PD004",
+      "type": "planetary_disruptor",
+      "category": "environment",
+      "title": "第六次大灭绝 (The Sixth Extinction)",
+      "description": "物种灭绝率加速至地质历史大灭绝事件水平。生态系统服务崩溃，食物链断裂，人类生存受威胁。",
+      "prompt_supplement": "在大灭绝事件中，人类如何定位自己的责任？保护生物多样性的努力如何继续？"
+    },
+    {
+      "id": "PD005",
+      "type": "planetary_disruptor",
+      "category": "technology",
+      "title": "量子加密破解",
+      "description": "量子计算机破解了现有的所有加密系统。金融、军事、个人隐私面临前所未有的威胁。",
+      "prompt_supplement": "当所有加密通信被破解，信任、隐私和安全如何重新建立？社会秩序如何维持？"
+    },
+    {
+      "id": "PD006",
+      "type": "planetary_disruptor",
+      "category": "environment",
+      "title": "超级火山爆发",
+      "description": "全球某处超级火山爆发，向大气层注入大量火山灰。全球气温骤降，农业崩溃，'火山冬天'来临。",
+      "prompt_supplement": "面对自然灾害的全球性影响，人类如何协作应对？哪些社区最有韧性？"
+    },
+    {
+      "id": "PD007",
+      "type": "planetary_disruptor",
+      "category": "health",
+      "title": "抗生素失效 pandemic",
+      "description": "多重耐药细菌蔓延，现有抗生素失去效力。常规医疗程序变得危险，感染死亡率飙升。",
+      "prompt_supplement": "在后抗生素时代，医疗系统和社会如何应对？预防和治疗策略如何转变？"
+    },
+    {
+      "id": "PD008",
+      "type": "planetary_disruptor",
+      "category": "technology",
+      "title": "电网崩溃",
+      "description": "由于太阳风暴、网络攻击或基础设施老化，大面积电网长时间瘫痪。现代社会的基本功能受到威胁。",
+      "prompt_supplement": "当电力供应中断数月，社会如何维持基本功能？哪些替代系统变得关键？"
+    },
+    {
+      "id": "PD009",
+      "type": "planetary_disruptor",
+      "category": "space",
+      "title": "小行星撞击威胁",
+      "description": "一颗足以造成区域或全球灾难的小行星被发现有撞击地球的风险。人类尝试偏转或准备应对撞击。",
+      "prompt_supplement": "面对来自太空的生存威胁，人类如何团结应对？资源如何分配于防御与适应之间？"
+    },
+    {
+      "id": "PD010",
+      "type": "planetary_disruptor",
+      "category": "society",
+      "title": "大规模网络崩溃",
+      "description": "互联网和数字基础设施大面积、长时间瘫痪。依赖网络的经济、社会和治理系统陷入混乱。",
+      "prompt_supplement": "当数字世界突然消失，社会如何恢复基本功能？哪些非数字系统变得至关重要？"
+    },
+    {
+      "id": "PD011",
+      "type": "planetary_disruptor",
+      "category": "environment",
+      "title": "永久冻土融化",
+      "description": "北极永久冻土大规模融化，释放封存数万年的温室气体和古老病原体。加速气候变化并引发新疫情。",
+      "prompt_supplement": "面对冻土融化释放的多重威胁，人类如何应对复合型危机？"
+    },
+    {
+      "id": "PD012",
+      "type": "planetary_disruptor",
+      "category": "politics",
+      "title": "全球治理崩溃",
+      "description": "主要国际组织和多边协议瓦解。各国转向民族主义和保护主义，全球协作机制失效。",
+      "prompt_supplement": "在没有全球治理的世界中，跨国挑战如何应对？新的合作形式如何涌现？"
+    },
+    {
+      "id": "PD013",
+      "type": "planetary_disruptor",
+      "category": "technology",
+      "title": "纳米技术灾难",
+      "description": "自我复制的纳米机器失控，开始无差别分解物质。'灰蛊'情景从理论走向现实。",
+      "prompt_supplement": "面对纳米技术的失控，人类如何阻止这场'灰蛊'灾难？技术解决方案是否存在？"
+    },
+    {
+      "id": "PD014",
+      "type": "planetary_disruptor",
+      "category": "environment",
+      "title": "淡水枯竭",
+      "description": "主要含水层枯竭，冰川消失，淡水供应无法满足需求。水成为比石油更珍贵的战略资源。",
+      "prompt_supplement": "在水资源极度稀缺的世界中，社会如何分配这一基本需求？冲突与合作如何演变？"
+    },
+    {
+      "id": "PD015",
+      "type": "planetary_disruptor",
+      "category": "space",
+      "title": "太空垃圾链式反应",
+      "description": "近地轨道太空垃圾发生链式碰撞（凯斯勒综合征），人类太空活动能力被封锁数代。",
+      "prompt_supplement": "当太空通道被关闭，依赖卫星的系统和未来太空梦想如何应对？"
+    }
+  ]
+}
