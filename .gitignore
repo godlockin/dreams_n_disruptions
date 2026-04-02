@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+
+# Environment
+.env
+*.env.local
+
+# Worktrees
+.worktrees/
+worktrees/
+
+# GCP Auth（敏感文件）
+gcp-auth.json
+service-account-key.json
+
+# Data & Output
+data/personas.db
+data/cards.json
+output/*.md
+output/*.json
+*.sqlite3
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
