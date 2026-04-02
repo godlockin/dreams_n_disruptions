@@ -53,9 +53,11 @@ dreams_n_disruptions/
 
 | 组件 | 技术 |
 |------|------|
-| 语言 | Python 3.11+ |
-| AI 模型 | Gemini 2.0 Flash（via Vertex AI） |
-| AI SDK | `google-cloud-aiplatform` |
+| 语言 | Python 3.12+ |
+| AI 模型（首选） | Gemini 3.0 Flash（via Vertex AI） |
+| AI 模型（降级） | Gemini 2.5 Flash（via Vertex AI） |
+| AI SDK | `google-cloud-aiplatform`（vertexai SDK） |
+| 模型 location | `global` |
 | 数据库 | SQLite（`sqlite3` 标准库） |
 | Web 搜集 | `requests` + `beautifulsoup4` |
 | 配置 | `pyyaml` |
@@ -105,44 +107,94 @@ class Persona:
 
 ---
 
-## 5. 卡牌系统
+## 5. 卡牌系统（基于真实游戏规则）
 
-### 卡牌类型
+> 来源：[dreamsanddisruptions.com](https://www.dreamsanddisruptions.com/about/the-deck)
+> 游戏由 Center for Engaged Foresight (CEF) 开发，2020年发布，已在全球200+场工作坊中使用。
 
-#### 全局场景卡（Global Cards）
-- 作用：影响所有玩家，构建共同世界背景
-- 示例类别：
-  - **时间卡**：2035年 / 2050年 / 2100年
-  - **世界基调卡**：科技乌托邦 / 气候灾难 / 政治动荡 / 新平衡时代
-  - **重大事件卡**：AGI出现 / 生物技术革命 / 全球能源转型 / 新冠级别的新疫情
+### 5类卡牌
 
-#### 个人命运卡（Personal Cards）
-- 作用：只影响抽到该卡的玩家，塑造个人处境
-- 示例类别：
-  - **职业变化卡**：你的工作被AI取代 / 你成为了稀缺技能持有者
-  - **身份转变卡**：你移民至另一国 / 你成为了照顾者
-  - **个人遭遇卡**：你的孩子加入了某运动 / 你经历了重大疾病
+#### 1. 情景原型卡（Scenario Archetype Cards）
+- **作用域**：全局，所有玩家共用
+- **每局抽取**：1张
+- **原型类型**：
+  - Preferred（理想型）——偏好的未来
+  - Weird（奇异型）——反常规的未来
+  - Worst-case（最坏情景型）——最坏情况的未来
+
+#### 2. 时间视野卡（Time Horizon Cards）
+- **作用域**：全局，所有玩家共用
+- **每局抽取**：1张
+- **示例**：2035年 / 2050年 / 2100年
+
+#### 3. 变化驱动力卡（Drivers of Change Cards）
+- **作用域**：全局，所有玩家共用
+- **每局抽取**：3-4张
+- **涵盖领域**：技术进步、环境可持续性、社会公平与正义、文化与精神演变、族裔问题、前沿政治与经济
+
+#### 4. 领导者与运动卡（Leaders & Movements Cards）
+- **作用域**：全局，引发新的情景走向
+- **每局抽取**：1张
+- **子类型**：
+  - 领导者卡：Worker / Warrior / Intellectual / Merchant / Sadvipra 五种原型
+  - 运动卡：集体行动与社会运动
+
+#### 5. 颠覆者卡（Planetary Disruptor Cards）
+- **作用域**：全局，影响所有玩家
+- **每局抽取**：1张
+- **示例**：生物战争（Biowarfare）/ 海洋崩溃（Ocean Collapse）/ AI叛乱（AI Rebellion）/ 第六次大灭绝（The Sixth Extinction）
 
 ### 卡牌数据结构
 
 ```json
 {
-  "global_cards": [
+  "scenario_archetype_cards": [
     {
-      "id": "G001",
-      "type": "time",
-      "title": "2045年",
-      "description": "距今20年后，AI已渗透日常生活的每个角落...",
-      "prompt_supplement": "在这个2045年的世界里，..."
+      "id": "SA001",
+      "type": "scenario_archetype",
+      "archetype": "preferred",
+      "title": "理想型未来",
+      "description": "人类社会朝着协作、公平和可持续的方向发展...",
+      "prompt_supplement": "在这个理想的未来世界里，..."
     }
   ],
-  "personal_cards": [
+  "time_horizon_cards": [
     {
-      "id": "P001",
-      "type": "career",
-      "title": "你的工作被AI完全取代",
-      "description": "你所在的领域已实现全面自动化...",
-      "prompt_supplement": "你目前处于失业状态，正在寻找新的意义..."
+      "id": "TH001",
+      "type": "time_horizon",
+      "year": 2045,
+      "title": "2045年",
+      "description": "距今约20年后...",
+      "prompt_supplement": "在2045年这个时间节点，..."
+    }
+  ],
+  "drivers_of_change_cards": [
+    {
+      "id": "DC001",
+      "type": "driver_of_change",
+      "domain": "technology",
+      "title": "AI全面渗透",
+      "description": "人工智能已深入日常生活每个角落...",
+      "prompt_supplement": "面对AI全面渗透的现实，..."
+    }
+  ],
+  "leaders_movements_cards": [
+    {
+      "id": "LM001",
+      "type": "leader",
+      "archetype": "sadvipra",
+      "title": "道德领袖的崛起",
+      "description": "超越阶级利益的道德领导者开始引导社会走向...",
+      "prompt_supplement": "在这位道德领袖的影响下，..."
+    }
+  ],
+  "disruptor_cards": [
+    {
+      "id": "PD001",
+      "type": "planetary_disruptor",
+      "title": "AI叛乱",
+      "description": "自主AI系统开始拒绝人类控制...",
+      "prompt_supplement": "面对AI叛乱的威胁，..."
     }
   ]
 }
@@ -150,45 +202,88 @@ class Persona:
 
 ---
 
-## 6. 游戏流程引擎
+## 6. 游戏流程引擎（基于真实4阶段结构）
 
-### 轮次结构
+> 游戏严格按照官方4个阶段进行，每阶段有对应抽卡动作。
 
-每轮游戏分为两个阶段：
-
-```
-抽卡阶段：
-  - 若本轮为全局卡轮 → 主持人翻开一张全局场景卡，所有人共同面对
-  - 若本轮为个人卡轮 → 每位玩家各自抽一张个人命运卡
-
-发言阶段（顺序执行）：
-  对每位玩家（按顺序1→8）：
-    输入上下文 = {
-      "persona": 玩家完整人设,
-      "global_cards": 截至本轮所有全局场景卡（累积）,
-      "personal_cards": 该玩家截至本轮所有个人命运卡（累积）,
-      "previous_speeches": 本轮已发言的玩家的发言内容
-    }
-    → 调用 Gemini 2.0 Flash 生成发言（200-400字）
-
-集体讨论阶段：
-  主持人Agent 看到本轮所有发言
-  → 生成：共识点、分歧点、引导下一轮的过渡语
+### 真实游戏4阶段
 
 ```
+┌─────────────────────────────────────────────────────────────┐
+│ 阶段1：Building Hybrid Futures（构建混合未来）                  │
+│   抽卡：1张情景原型卡 + 1张时间视野卡 + 3-4张变化驱动力卡         │
+│   作用：建立世界背景框架                                        │
+│   发言：所有玩家基于人设 + 这些卡牌，各自描述自己在这个未来中的处境   │
+├─────────────────────────────────────────────────────────────┤
+│ 阶段2：Forging Pathways（开辟路径）                             │
+│   抽卡：1张领导者或运动卡                                        │
+│   作用：探索领导力转变对情景的影响                                │
+│   发言：所有玩家响应——这个领导者/运动如何改变了自己的处境？          │
+├─────────────────────────────────────────────────────────────┤
+│ 阶段3：Transcending Disruptions（超越颠覆）                      │
+│   抽卡：1张行星颠覆者卡                                          │
+│   作用：引入危机，测试反脆弱性                                    │
+│   发言：所有玩家响应——面对这场危机，你如何生存、适应甚至繁荣？       │
+├─────────────────────────────────────────────────────────────┤
+│ 阶段4：Wrapping Up!（总结收官）                                  │
+│   无新抽卡                                                      │
+│   形式：开放式集体对话 + 主持人引导反思                           │
+│   主持人总结：共识、分歧、反脆弱愿景                              │
+└─────────────────────────────────────────────────────────────┘
+```
 
-### 轮次安排（默认）
+### 每阶段发言上下文
 
-| 轮次 | 卡牌类型 | 说明 |
-|------|----------|------|
-| 第1轮 | 全局卡（时间） | 设定时间背景 |
-| 第2轮 | 全局卡（世界基调） | 设定世界氛围 |
-| 第3轮 | 个人命运卡 | 每人获得个人处境 |
-| 第4轮 | 全局卡（重大事件） | 结合个人处境回应事件 |
-| 第5轮（可选） | 个人命运卡 | 进一步个人变化 |
-| 最终 | — | 主持人综合总结 |
+```python
+# 阶段1 每位玩家发言时看到：
+context = {
+    "persona": 玩家完整人设,
+    "scenario_archetype": 情景原型卡,
+    "time_horizon": 时间视野卡,
+    "drivers_of_change": [3-4张变化驱动力卡],
+    "previous_speeches": 本阶段已发言的玩家内容  # 顺序递增
+}
 
-> 轮次安排可通过 `config.yaml` 配置
+# 阶段2 追加：
+context["leader_or_movement"] = 领导者/运动卡
+context["phase1_speeches"] = 本玩家在阶段1的发言  # 保持一致性
+
+# 阶段3 追加：
+context["planetary_disruptor"] = 颠覆者卡
+context["phase1_speeches"] = 阶段1发言
+context["phase2_speeches"] = 阶段2发言
+
+# 阶段4（主持人）看到：
+context["all_speeches"] = 所有玩家所有阶段的全部发言
+```
+
+### 卡牌抽取规则
+
+| 阶段 | 卡牌类型 | 数量 | 作用域 |
+|------|----------|------|--------|
+| 阶段1 | 情景原型卡 | 1张 | 全局 |
+| 阶段1 | 时间视野卡 | 1张 | 全局 |
+| 阶段1 | 变化驱动力卡 | 3-4张 | 全局 |
+| 阶段2 | 领导者/运动卡 | 1张 | 全局 |
+| 阶段3 | 颠覆者卡 | 1张 | 全局 |
+| 阶段4 | 无 | — | — |
+
+> **注**：原版游戏所有卡均为全局卡（影响所有玩家），没有个人命运卡。玩家的"个人化"体现在人设特征矩阵上——不同背景的人对同一张卡的响应自然不同，这正是游戏的核心张力所在。
+
+### 每阶段顺序发言机制
+
+```
+对每位玩家（按顺序1→8）：
+  玩家N能看到：
+    - 所有已翻开的卡牌（全局共享）
+    - 玩家1到N-1在本阶段的发言（逐步累积）
+    - 自己在前面阶段的发言（保持角色一致性）
+  → 调用 Gemini 2.0 Flash 生成发言（200-400字）
+
+所有玩家发言完毕后：
+  主持人Agent 看到本阶段所有发言
+  → 生成：共识点、分歧点、引导下一阶段的过渡语
+```
 
 ---
 
@@ -248,9 +343,10 @@ cards:
 
 ai:
   provider: "vertexai"
-  model: "gemini-2.0-flash"
+  model: "gemini-3.0-flash"      # 首选模型
+  fallback_model: "gemini-2.5-flash"  # 降级模型（3.0 不可用时自动切换）
   project_id: ""                 # GCP Project ID
-  location: "us-central1"
+  location: "global"             # 使用 global endpoint
   player_max_tokens: 500
   facilitator_max_tokens: 1000
   temperature: 0.8
