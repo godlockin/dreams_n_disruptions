@@ -1,0 +1,39 @@
+game:
+  topic: "AI 对未来工作的影响"
+  players_count: 8
+  language: "zh"
+
+personas:
+  database: "./data/personas.db"
+  total: 100
+  diversity_check: true
+
+cards:
+  database: "./data/cards.json"
+
+ai:
+  provider: "vertexai"  # Options: vertexai, anthropic, mock
+  model: "gemini-2.5-flash"
+  fallback_model: "gemini-2.5-flash-preview-05-01"
+  project_id: "ingka-aid-content-prod"
+  location: "global"
+  max_retries: 5
+  max_tokens: 4096
+  temperature: 0.8
+  # Enhanced retry configuration
+  initial_retry_delay: 2.0
+  max_retry_delay: 30.0
+  retry_exponential_base: 2.0
+  request_timeout: 120
+  # Connection pool configuration for better performance
+  connection_pool_size: 10
+  connection_pool_timeout: 30
+  # Service account credentials path
+  credentials_path: "./gcp-auth.json"
+  # Anthropic-specific configuration (used when provider=anthropic)
+  anthropic_api_key: ""  # Set to override, or use ANTHROPIC_API_KEY env var
+  anthropic_model: "claude-sonnet-4-20250514"
+
+output:
+  path: "./output"
+  formats: ["markdown", "json"]

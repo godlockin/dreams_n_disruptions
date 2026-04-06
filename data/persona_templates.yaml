@@ -1,0 +1,1185 @@
+# Persona Fallback Template Library
+# Used when AI generation fails to produce non-template content
+# Each template includes placeholders: {name}, {country}, {hometown}, {occupation}, {age_group}, {education}, {work_experience}
+
+# ==================== Country-Specific Templates ====================
+countries:
+  中国:
+    templates:
+      - |
+        {year}年春天，{name}出生在{hometown}的{street}社区。父亲{father_name}是{father_job}，母亲{mother_name}在{mother_workplace}工作。小时候，{name}常在{local_landmark}附近玩耍，那里的{local_feature}留下了 TA 童年的笑声。{education}毕业后，{name}选择成为一{occupation}，这一干就是{work_experience}。
+      - |
+        {hometown}的{district}区是{name}成长的地方。记忆中，清晨的{local_sound}总是准时响起，唤醒整条街道。{father_name}和{mother_name}含辛茹苦将 TA 抚养长大。{age_group}的{name}如今在{occupation}行业深耕，{local_landmark}的变化见证了这座城市的变迁。
+      - |
+        在{hometown}老城区的{street}，{name}度过了童年时光。家里住在{housing_type}，{description_detail}。{education}那年，{name}带着{father_name}给的{object}离开家乡，如今作为{occupation}已走过{work_experience}。
+      - |
+        {name}的人生起点在{hometown}的{district}。{childhood_memory}，这是 TA 最深的记忆。{father_name}常说"{father_quote}"，这句话影响了{name}一生。现在，作为{occupation}的{name}仍住在这座城市，{current_detail}。
+      - |
+        {hometown}的{local_landmark}见证了{name}的成长。{year}年出生时，这座城市正经历{historical_context}。{father_name}和{mother_name}在{workplace}辛勤工作供 TA 读书。{education}毕业后，{name}投身{occupation}行业，{achievement_detail}。
+      - |
+        在{district}的{street}长大的{name}，童年最期待的是{childhood_event}。{father_name}是位{father_job}，{mother_name}则{mother_description}。{age_group}的{name}从事{occupation}工作已经{work_experience}，{current_status}。
+      - |
+        {name}出生在{hometown}一个普通的{housing_type}家庭。记忆中，{sensory_detail}是最熟悉的味道。{education}改变了 TA 的命运轨迹，从{hometown}到{occupation}，这条路走了{work_experience}。如今{name}仍记得{father_name}送别时的眼神。
+      - |
+        {hometown}的{district}区是{name}的故乡。{year}年那个{season}，{birth_detail}。{childhood_scene}构成了 TA 对家的全部想象。{education}后选择{occupation}作为职业，{occupation_detail}。
+      - |
+        从{hometown}的{street}出发，{name}的人生已经走过{age_group}。{father_name}在{father_workplace}工作了大半辈子，{mother_name}操持着这个家。{name}成为{occupation}的那天，{milestone_detail}。
+      - |
+        {name}的故事始于{hometown}。{description_opening}。{education}时光塑造了 TA 的世界观，{occupation}则是 TA 选择的生活方式。{work_experience}过去，{name}依然记得{memory_detail}。
+
+    names:
+      - 张伟
+      - 李娜
+      - 王芳
+      - 刘洋
+      - 陈静
+      - 杨帆
+      - 赵敏
+      - 孙磊
+      - 周婷
+      - 吴强
+    streets:
+      - 和平里街道
+      - 朝阳社区
+      - 南城老巷
+      - 海淀大街
+      - 浦东弄堂
+      - 天河东路
+      - 武昌巷
+      - 蜀都大道
+      - 长安街旁胡同
+      - 珠江新城
+    landmarks:
+      - 老城区钟楼
+      - 人民公园
+      - 古城墙遗址
+      - 滨江长廊
+      - 中心广场
+      - 文化宫
+      - 火车站前广场
+      - 农贸市场
+      - 体育馆
+      - 图书馆
+    historical_contexts:
+      - 改革开放的春风
+      - 城市化进程加速
+      - 经济腾飞初期
+      - 新世纪的曙光
+      - 互联网浪潮兴起
+
+  日本:
+    templates:
+      - |
+        {year}年，{name}是{hometown}的{district}区出生的。父亲{father_name}在{father_company}工作，母亲{mother_name}是{mother_occupation}。{childhood_scene}，这是{name}童年最深刻的记忆。{education}后，{name}选择{occupation}作为职业，至今已工作{work_experience}。
+      - |
+        {hometown}的{local_landmark}附近是{name}成长的地方。{sensory_detail}是 TA 记忆中家的味道。{father_name}和{mother_name}含辛茹苦将三个孩子抚养成人。{age_group}的{name}现在是{occupation}，{current_detail}。
+      - |
+        在{street}长大的{name}，每天清晨都能听到{local_sound}。{father_name}是位{father_job}，{father_description}。{education}毕业后进入{occupation}行业，{achievement}。{work_experience}年间，{name}见证了行业的变迁。
+      - |
+        {name}出生在{hometown}的一个{housing_type}家庭。{childhood_event}是 TA 最珍贵的回忆。{mother_name}总是{mother_description}，这句话{name}至今难忘。如今作为{occupation}，{current_status}。
+      - |
+        {hometown}的{district}是{name}的故乡。{year}年出生时，{birth_context}。{education}时代在{school_location}度过，{school_memory}。成为{occupation}后，{occupation_detail}。
+      - |
+        从{street}的{housing_type}出发，{name}的人生轨迹画出了一道独特的弧线。{father_name}在{father_workplace}工作，{mother_name}操持家务。{age_group}的现在，{name}是{occupation}，{reflection}。
+      - |
+        {local_landmark}见证了{name}的成长。{description_opening}。{education}改变了 TA 的命运，从{hometown}到{occupation}，这条路{name}走了{work_experience}。
+      - |
+        {name}的故事始于{hometown}的{district}区。{childhood_scene}。{father_name}常说"{father_quote}"，这句话塑造了{name}的价值观。{occupation}是 TA 的选择，{occupation_reason}。
+      - |
+        在{hometown}生活的{work_experience}年间，{name}从青涩少年成长为资深{occupation}。{local_landmark}的变化折射出这座城市的变迁，{reflection_on_change}。
+      - |
+        {year}年的{season}，{name}出生在{hometown}。{birth_detail}。{education}后选择{occupation}作为终身职业，{commitment_detail}。如今{name}仍住在{district}，{current_life}。
+
+    names:
+      - 田中健太
+      - 佐藤美咲
+      - 鈴木大輔
+      - 高橋結衣
+      - 伊藤翔
+      - 渡辺愛
+      - 山本拓也
+      - 中村さくら
+      - 小林優太
+      - 加藤麻衣
+    streets:
+      - 渋谷区神南
+      - 新宿区歌舞伎町
+      - 墨田区押上
+      - 京都市伏見区
+      - 大阪市中央区
+      - 横浜市中区
+      - 名古屋市中村区
+      - 札幌市中央区
+      - 福岡市博多区
+      - 仙台市青葉区
+    landmarks:
+      - 東京タワー
+      - 大阪城公園
+      - 京都清水寺
+      - 横浜中華街
+      - 名古屋城
+      - 札幌時計台
+      - 福岡タワー
+      - 仙台城跡
+      - 広島平和公園
+      - 奈良公園
+
+  美国:
+    templates:
+      - |
+        {name} was born in {year} in {hometown}, {state}. Growing up in the {district} neighborhood, {childhood_memory}. Father {father_name} worked as a {father_job}, while mother {mother_name} was a {mother_occupation}. After graduating from {education}, {name} pursued a career as a {occupation}, a path followed for {work_experience}.
+      - |
+        The {local_landmark} in {hometown} witnessed {name}'s journey from childhood to adulthood. {description_opening}. {father_name} and {mother_name} raised {siblings} with {family_value}. Now at {age_group}, {name} works as a {occupation}, {current_status}.
+      - |
+        In the {district} area of {hometown}, {name} spent formative years in a {housing_type}. {sensory_detail} filled the air. {education} shaped their worldview, leading to a {work_experience}-year career as a {occupation}. {achievement_detail}.
+      - |
+        {hometown}, {state} is where {name}'s story begins. {birth_context}. The family home on {street} was {house_description}. {father_name}'s influence as a {father_job} guided {name} toward becoming a {occupation}.
+      - |
+        Growing up in {hometown}'s {district}, {name} experienced {childhood_experience}. {mother_name} always {mother_quote}, words that still resonate. {education} opened doors, and {work_experience} later, {name} stands as a respected {occupation}.
+      - |
+        {name}'s childhood home was located in {district}, {hometown}. {local_landmark} served as a gathering place. {father_name} worked {father_work_detail}. {age_group} now, {name} continues as a {occupation}, {reflection}.
+      - |
+        The year {year} marked {name}'s beginning in {hometown}. {birth_detail}. From {education} to {occupation}, the journey spanned {work_experience}. {milestone_memory} remains etched in memory.
+      - |
+        {hometown}'s {local_landmark} holds memories of {name}'s youth. {description_scene}. {parents_description} shaped the person {name} became. As a {occupation} for {work_experience}, {achievement}.
+      - |
+        Raised in the {district} neighborhood of {hometown}, {name} learned {life_lesson} early. {father_name} and {mother_name} instilled {value}. {education} led to {occupation}, a profession practiced for {work_experience}.
+      - |
+        {name} calls {hometown} home. {opening_scene}. {family_background}. {education} was the turning point. Now a {occupation} with {work_experience}, {current_reflection}.
+
+    names:
+      - James Smith
+      - Emily Johnson
+      - Michael Brown
+      - Sarah Davis
+      - David Wilson
+      - Jessica Martinez
+      - Christopher Garcia
+      - Amanda Rodriguez
+      - Matthew Anderson
+      - Ashley Taylor
+    states:
+      - California
+      - Texas
+      - New York
+      - Florida
+      - Illinois
+      - Pennsylvania
+      - Ohio
+      - Georgia
+      - North Carolina
+      - Michigan
+    streets:
+      - Maple Street
+      - Oak Avenue
+      - Washington Boulevard
+      - Lincoln Drive
+      - Park Lane
+      - Cedar Court
+      - Main Street
+      - Elm Street
+      - River Road
+      - Sunset Boulevard
+    landmarks:
+      - town square
+      - local library
+      - community center
+      - high school football field
+      - downtown diner
+      - shopping mall
+      - city park
+      - main street
+      - railway station
+      - waterfront
+
+  德国:
+    templates:
+      - |
+        {name} wurde {year} in {hometown} geboren. Aufgewachsen im Stadtteil {district}, wo {childhood_scene}. Vater {father_name} arbeitete als {father_job}, Mutter {mother_name} war {mother_occupation}. Nach dem {education} entschied sich {name} für den Beruf als {occupation}, den TA seit {work_experience} ausübt.
+      - |
+        Im {district} von {hometown} verbrachte {name} die Kindheit. {sensory_detail} prägte die Erinnerungen. {father_name} und {mother_name} erzogen ihre Kinder mit {family_value}. Heute, mit {age_group}, arbeitet {name} als {occupation}, {current_detail}.
+      - |
+        Die {street} in {hometown} war {name}'s Zuhause. {house_description}. {education} formte den weiteren Weg. Seit {work_experience} ist {name} als {occupation} tätig, {achievement}.
+      - |
+        {hometown}, eine Stadt in {region}, ist {name}'s Geburtsort. {birth_context}. Der Vater {father_name} arbeitete bei {father_company}, die Mutter {mother_name} kümmerte sich um die Familie. {occupation} wurde {name}'s Berufung.
+      - |
+        In der {district}-Siedlung wuchs {name} auf. {childhood_memory}. {education} ermöglichte neue Perspektiven. Als {occupation} mit {work_experience} Erfahrung, {current_status}.
+      - |
+        {name}'s Geschichte begann {year} in {hometown}. {description_opening}. {father_name}'s Einfluss als {father_job} prägte die Berufswahl. {work_experience} Jahre als {occupation} liegen hinter TA.
+      - |
+        Der {local_landmark} war Mittelpunkt von {name}'s Jugend. {scene_description}. {parents_description} formten den Charakter. Heute arbeitet {name} als {occupation}, {reflection}.
+      - |
+        Aus {hometown} stammend, erlebte {name} eine {childhood_description}. {mother_name} lehrte {life_lesson}. {education} führte zum Beruf als {occupation}, {occupation_detail}.
+      - |
+        Die Kindheit in {hometown}'s {district} war geprägt von {childhood_element}. {father_name} arbeitete {father_work_detail}. {age_group} alt, ist {name} heute {occupation}, {current_reflection}.
+      - |
+        {year} in {hometown} geboren, startete {name} ins Leben. {birth_detail}. Von {education} zu {occupation}, ein Weg von {work_experience}. {milestone_detail}.
+
+    names:
+      - Michael Müller
+      - Anna Schmidt
+      - Thomas Weber
+      - Sarah Fischer
+      - Daniel Becker
+      - Laura Wagner
+      - Alexander Hoffmann
+      - Julia Koch
+      - Maximilian Schulz
+      - Lena Zimmermann
+    regions:
+      - Bayern
+      - Nordrhein-Westfalen
+      - Baden-Württemberg
+      - Sachsen
+      - Hessen
+    streets:
+      - Hauptstraße
+      - Gartenweg
+      - Schulstraße
+      - Kirchplatz
+      - Marktstraße
+      - Lindenallee
+      - Rosenweg
+      - Bergstraße
+      - Waldweg
+      - Bahnhofstraße
+
+  印度:
+    templates:
+      - |
+        {name}于{year}年出生在{hometown}的{district}。父亲{father_name}是{father_job}，母亲{mother_name}在家中操持家务。{childhood_scene}，这是{name}最深的童年记忆。{education}毕业后，{name}选择成为{occupation}，至今已工作{work_experience}。
+      - |
+        在{hometown}的{local_landmark}附近，{name}度过了童年。{sensory_detail}充斥着记忆的每一个角落。{father_name}和{mother_name}养育了{siblings}个孩子。{age_group}的{name}现在是{occupation}，{current_status}。
+      - |
+        {street}的{housing_type}是{name}成长的地方。{description_opening}。{education}改变了命运，从{hometown}走向{occupation}的职业道路，{work_experience}年间{achievement_detail}。
+      - |
+        {name}出生在{hometown}一个{family_type}家庭。{birth_context}。{father_name}在{father_workplace}工作，{mother_name}是{mother_description}。{occupation}是 TA 的职业选择，{occupation_reason}。
+      - |
+        {hometown}的{district}区见证了{name}的成长。{childhood_memory}。{education}期间，{school_memory}。成为{occupation}后，{work_experience}过去，{current_reflection}。
+      - |
+        从{street}出发，{name}的人生走过了{age_group}。{local_landmark}是 TA 儿时最爱去的地方。{father_name}常说"{father_quote}"。如今作为{occupation}，{current_detail}。
+      - |
+        {year}年的{season}，{name}降生在{hometown}。{birth_detail}。{education}塑造了世界观，{occupation}定义了生活方式。{work_experience}年后的今天，{name}依然记得{memory_detail}。
+      - |
+        在{hometown}生活的日子里，{name}经历了{childhood_experience}。{mother_name}的{mother_quote}影响了 TA 一生。{education}后选择{occupation}，{achievement}。
+      - |
+        {name}的故事始于{hometown}的{district}。{description_scene}。{parents_description}。{education}是转折点，{occupation}是归宿。{work_experience}年过去，{reflection}。
+      - |
+        {hometown}的{local_landmark}承载着{name}的回忆。{opening_scene}。{family_background}。从{education}到{occupation}，这条路走了{work_experience}。{milestone_detail}。
+
+    names:
+      - 拉杰·库马尔 (Raj Kumar)
+      - 普里娅·夏尔马 (Priya Sharma)
+      - 阿米特·帕特尔 (Amit Patel)
+      - 斯涅哈·古普塔 (Sneha Gupta)
+      - 维克拉姆·辛格 (Vikram Singh)
+      - 安贾莉·梅农 (Anjali Menon)
+      - 卡兰·雷迪 (Karan Reddy)
+      - 迪维亚·乔杜里 (Divya Choudhury)
+      - 罗翰·达斯 (Rohan Das)
+      - 米拉·卡普尔 (Mira Kapoor)
+    streets:
+      - 主集市街
+      - 甘地路
+      - 尼赫鲁广场
+      - 清真寺街
+      - 寺庙路
+      - 火车站大道
+      - 湖滨路
+      - 老城区巷
+      - 商业区街
+      - 大学路
+    landmarks:
+      - 主集市
+      - 中央火车站
+      - 城市公园
+      - 古老寺庙
+      - 清真寺
+      - 市政厅
+      - 中央学校
+      - 社区广场
+      - 河岸
+      - 图书馆
+
+  巴西:
+    templates:
+      - |
+        {name} nasceu em {year} em {hometown}. Cresceu no bairro {district}, onde {childhood_memory}. Seu pai, {father_name}, trabalhava como {father_job}, e sua mãe, {mother_name}, era {mother_occupation}. Após {education}, {name} seguiu carreira como {occupation}, profissão que exerce há {work_experience}.
+      - |
+        O {local_landmark} em {hometown} testemunhou a jornada de {name} desde a infância. {description_opening}. {father_name} e {mother_name} criaram {siblings} filhos com {family_value}. Agora com {age_group}, {name} trabalha como {occupation}, {current_status}.
+      - |
+        No bairro {district} de {hometown}, {name} passou seus anos de formação em uma {housing_type}. {sensory_detail} preenchiam o ar. {education} moldou sua visão de mundo, levando a uma carreira de {work_experience} como {occupation}. {achievement_detail}.
+      - |
+        {hometown} é onde a história de {name} começa. {birth_context}. A casa da família na {street} era {house_description}. A influência de {father_name} como {father_job} guiou {name} a se tornar {occupation}.
+      - |
+        Crescendo no {district} de {hometown}, {name} experimentou {childhood_experience}. {mother_name} sempre {mother_quote}, palavras que ainda ressoam. {education} abriu portas, e {work_experience} depois, {name} é um respeitado {occupation}.
+      - |
+        A casa de infância de {name} ficava no {district}, {hometown}. {local_landmark} servia como ponto de encontro. {father_name} trabalhava {father_work_detail}. Com {age_group}, {name} continua como {occupation}, {reflection}.
+      - |
+        O ano {year} marcou o início de {name} em {hometown}. {birth_detail}. De {education} para {occupation}, a jornada abrangeu {work_experience}. {milestone_memory} permanece gravado na memória.
+      - |
+        O {local_landmark} de {hometown} guarda memórias da juventude de {name}. {description_scene}. {parents_description} moldaram quem {name} se tornou. Como {occupation} por {work_experience}, {achievement}.
+      - |
+        Criado no bairro {district} de {hometown}, {name} aprendeu {life_lesson} cedo. {father_name} e {mother_name} instilaram {value}. {education} levou à {occupation}, profissão exercida por {work_experience}.
+      - |
+        {name} chama {hometown} de lar. {opening_scene}. {family_background}. {education} foi o ponto de virada. Agora {occupation} com {work_experience}, {current_reflection}.
+
+    names:
+      - João Silva
+      - Maria Santos
+      - Pedro Oliveira
+      - Ana Costa
+      - Carlos Ferreira
+      - Juliana Rodrigues
+      - Ricardo Alves
+      - Fernanda Pereira
+      - Marcos Gomes
+      - Patrícia Lima
+    neighborhoods:
+      - Copacabana
+      - Ipanema
+      - Vila Madalena
+      - Centro
+      - Barra da Tijuca
+      - Santa Teresa
+      - Jardins
+      - Leblon
+      - Botafogo
+      - Flamengo
+
+  英国:
+    templates:
+      - |
+        {name} was born in {year} in {hometown}. Growing up in the {district} area, {childhood_memory}. Father {father_name} worked as a {father_job}, mother {mother_name} was a {mother_occupation}. After {education}, {name} pursued {occupation}, a career followed for {work_experience}.
+      - |
+        The {local_landmark} in {hometown} witnessed {name}'s journey. {description_opening}. {father_name} and {mother_name} raised their family with {family_value}. Now at {age_group}, {name} works as a {occupation}, {current_status}.
+      - |
+        In {district}, {hometown}, {name} spent formative years in a {housing_type}. {sensory_detail} filled the air. {education} shaped their path, leading to {work_experience} years as a {occupation}. {achievement_detail}.
+      - |
+        {hometown} is where {name}'s story begins. {birth_context}. The family home on {street} was {house_description}. {father_name}'s influence guided {name} toward becoming a {occupation}.
+      - |
+        Growing up in {hometown}'s {district}, {name} experienced {childhood_experience}. {mother_name}'s words, {mother_quote}, still resonate. {education} opened doors, and {work_experience} later, {name} is a {occupation}.
+      - |
+        {name}'s childhood home stood in {district}, {hometown}. {local_landmark} was a gathering place. {father_name} worked {father_work_detail}. {age_group} now, {name} continues as {occupation}.
+      - |
+        The year {year} marked {name}'s beginning in {hometown}. {birth_detail}. From {education} to {occupation}, the journey spanned {work_experience}. {milestone_memory} remains etched in memory.
+      - |
+        {hometown}'s {local_landmark} holds memories of {name}'s youth. {description_scene}. {parents_description} shaped the person {name} became. As a {occupation} for {work_experience}, {achievement}.
+      - |
+        Raised in {hometown}, {name} learned {life_lesson} early. {father_name} and {mother_name} instilled {value}. {education} led to {occupation}, practised for {work_experience}.
+      - |
+        {name} calls {hometown} home. {opening_scene}. {family_background}. {education} was the turning point. Now a {occupation} with {work_experience}, {current_reflection}.
+
+    names:
+      - Oliver Smith
+      - Emily Jones
+      - Harry Williams
+      - Olivia Brown
+      - Jack Taylor
+      - Amelia Wilson
+      - George Davies
+      - Isla Evans
+      - Thomas Walker
+      - Ava Thompson
+    streets:
+      - High Street
+      - Church Lane
+      - Station Road
+      - Mill Lane
+      - Victoria Street
+      - Queen's Road
+      - Park Avenue
+      - Market Square
+      - Bridge Street
+      - Castle Road
+
+  韩国:
+    templates:
+      - |
+        {name}은 (는) {year} 년{hometown} 의{district} 에서 태어났습니다. 아버지{father_name} 은 (는) {father_job} 으로 일하셨고, 어머니{mother_name} 은 (는) {mother_occupation} 이셨습니다. {childhood_scene} 는{name} 에게 가장 깊은 어린 시절 기억으로 남아있습니다. {education} 졸업 후{name} 은 (는) {occupation} 이 되는 길을 선택했고, 벌써{work_experience} 이 되었습니다.
+      - |
+        {hometown} 의{local_landmark} 부근은{name} 이 자란 곳입니다. {sensory_detail} 이 (가) 기억 속 집의 냄새였습니다. 아버지{father_name} 과 어머니{mother_name} 은 (는) 자식들을 성실하게 키우셨습니다. 이제{age_group} 인{name} 은 (는) 지금{occupation} 으로 일하고 있으며, {current_status}.
+      - |
+        {street} 에서 자란{name} 은 (는) 매일 아침{local_sound} 을 (를) 들으며 깨어났습니다. 아버지{father_name} 은 (는) {father_job} 이셨고, {father_description}. {education} 졸업 후{occupation} 업계에 진출하여{achievement} 을 (를) 이루었습니다. {work_experience} 년 동안{name} 은 (는) 업계의 변화를 목격했습니다.
+      - |
+        {name} 은 (는) {hometown} 의{housing_type} 가정에서 태어났습니다. {childhood_event} 은 (는) 가장 소중한 추억입니다. 어머니{mother_name} 은 (는) 항상{mother_description} 라고 하셨는데, 이 말은{name} 이 지금까지도 잊지 않습니다.如今作为{occupation} 的{name}，{current_status}。
+      - |
+        {hometown} 의{district} 는{name} 의 고향입니다. {year} 년에 태어날 당시{birth_context} 였습니다. {education} 시절은{school_location} 에서 보냈으며, {school_memory} 가 있습니다. {occupation} 이 된 후, {occupation_detail}.
+      - |
+        {street} 의{housing_type} 에서 출발한{name} 의 인생 궤적은 독특한 호를 그렸습니다. 아버지{father_name} 은 (는) {father_workplace} 에서 일하셨고, 어머니{mother_name} 은 (는) 가정을 돌보셨습니다. 이제{age_group} 인{name} 은 (는) {occupation} 이며, {reflection}.
+      - |
+        {local_landmark} 은 (는) {name} 의 성장을 지켜보았습니다. {description_opening}. {education} 은 (는) TA 의 운명을 바꾸었고, {hometown} 에서{occupation} 까지의 이 길은{work_experience} 년을 걸렸습니다.
+      - |
+        {name} 의 이야기는{hometown} 의{district} 에서 시작됩니다. {childhood_scene}. 아버지{father_name} 은 (는) 항상"{father_quote}"라고 하셨고, 이 말은{name} 의 가치관을 형성했습니다. {occupation} 은 (는) TA 의 선택이며, {occupation_reason}.
+      - |
+        {hometown} 에서 보낸{work_experience} 년 동안, {name} 은 (는) 푸른 청년에서 베테랑{occupation} 으로 성장했습니다. {local_landmark} 의 변화는 이 도시의 변천사를 반영하며, {reflection_on_change}.
+      - |
+        {year} 년의{season}, {name} 은 (는) {hometown} 에서 태어났습니다. {birth_detail}. {education} 후{occupation} 을 (를) 평생 직업으로 선택했으며, {commitment_detail}. 이제{name} 은 (는) 여전히{district} 에 살며, {current_life}.
+
+    names:
+      - 金敏俊 (김민준)
+      - 李书妍 (이서연)
+      - 朴志勋 (박지훈)
+      - 崔智恩 (최지은)
+      - 郑贤宇 (정현우)
+      - 姜美英 (강미영)
+      - 赵承敏 (조승민)
+      - 尹荷娜 (윤하나)
+      - 张泰阳 (장태양)
+      - 林秀珍 (임수진)
+    streets:
+      - 江南区狎鸥亭
+      - 明洞商业街
+      - 弘大街
+      - 釜山海云台
+      - 济州岛莲洞
+      - 大邱东区
+      - 仁川中区
+      - 光州西区
+      - 水原灵通区
+      - 蔚山南区
+    landmarks:
+      - 景福宫
+      - 南山塔
+      - 明洞
+      - 弘大
+      - 海云台海水浴场
+      - 东门市场
+      - 市政厅广场
+      - 大学路
+      - 梨泰院
+      - 乐天世界
+
+  法国:
+    templates:
+      - |
+        {name} est né(e) en {year} à {hometown}. Ayant grandi dans le quartier {district}, {childhood_memory}. Son père, {father_name}, travaillait comme {father_job}, et sa mère, {mother_name}, était {mother_occupation}. Après {education}, {name} a poursuivi une carrière en tant que {occupation}, profession exercée depuis {work_experience}.
+      - |
+        Le {local_landmark} à {hometown} a témoigné du parcours de {name} depuis l'enfance. {description_opening}. {father_name} et {mother_name} ont élevé {siblings} enfants avec {family_value}. Maintenant à {age_group}, {name} travaille comme {occupation}, {current_status}.
+      - |
+        Dans le quartier {district} de {hometown}, {name} a passé ses années de formation dans un(e) {housing_type}. {sensory_detail} remplissaient l'air. {education} a façonné sa vision du monde, menant à une carrière de {work_experience} en tant que {occupation}. {achievement_detail}.
+      - |
+        {hometown} est l'endroit où l'histoire de {name} commence. {birth_context}. La maison familiale sur {street} était {house_description}. L'influence de {father_name} en tant que {father_job} a guidé {name} vers devenir {occupation}.
+      - |
+        En grandissant dans le {district} de {hometown}, {name} a vécu {childhood_experience}. {mother_name} disait toujours {mother_quote}, des mots qui résonnent encore. {education} a ouvert des portes, et {work_experience} plus tard, {name} est un(e) respecté(e) {occupation}.
+      - |
+        La maison d'enfance de {name} se situait dans le {district}, {hometown}. {local_landmark} servait de lieu de rassemblement. {father_name} travaillait {father_work_detail}. À {age_group}, {name} continue en tant que {occupation}, {reflection}.
+      - |
+        L'année {year} a marqué le début de {name} à {hometown}. {birth_detail}. De {education} à {occupation}, le parcours a duré {work_experience}. {milestone_memory} reste gravé dans la mémoire.
+      - |
+        Le {local_landmark} de {hometown} garde les souvenirs de la jeunesse de {name}. {description_scene}. {parents_description} ont façonné la personne que {name} est devenue. En tant que {occupation} pendant {work_experience}, {achievement}.
+      - |
+        Élevé(e) dans le quartier {district} de {hometown}, {name} a appris {life_lesson} tôt. {father_name} et {mother_name} ont inculqué {value}. {education} a mené à {occupation}, profession exercée pendant {work_experience}.
+      - |
+        {name} appelle {hometown} son foyer. {opening_scene}. {family_background}. {education} a été le tournant. Maintenant {occupation} avec {work_experience}, {current_reflection}.
+
+    names:
+      - Jean Dupont
+      - Marie Martin
+      - Pierre Bernard
+      - Sophie Petit
+      - Michel Robert
+      - Isabelle Richard
+      - Laurent Durand
+      - Nathalie Dubois
+      - Nicolas Moreau
+      - Céline Laurent
+    neighborhoods:
+      - Le Marais
+      - Montmartre
+      - Saint-Germain-des-Prés
+      - Belleville
+      - La Défense
+      - Canal Saint-Martin
+      - Bastille
+      - République
+      - Oberkampf
+      - Pigalle
+
+  墨西哥:
+    templates:
+      - |
+        {name} nació en {year} en {hometown}. Creció en el barrio {district}, donde {childhood_memory}. Su padre, {father_name}, trabajaba como {father_job}, y su madre, {mother_name}, era {mother_occupation}. Después de {education}, {name} siguió una carrera como {occupation}, profesión que ejerce desde hace {work_experience}.
+      - |
+        El {local_landmark} en {hometown} fue testigo del viaje de {name} desde la infancia. {description_opening}. {father_name} y {mother_name} criaron a {siblings} hijos con {family_value}. Ahora con {age_group}, {name} trabaja como {occupation}, {current_status}.
+      - |
+        En el barrio {district} de {hometown}, {name} pasó sus años formativos en una {housing_type}. {sensory_detail} llenaban el aire. {education} moldeó su visión del mundo, llevando a una carrera de {work_experience} como {occupation}. {achievement_detail}.
+      - |
+        {hometown} es donde comienza la historia de {name}. {birth_context}. La casa familiar en {street} era {house_description}. La influencia de {father_name} como {father_job} guió a {name} hacia convertirse en {occupation}.
+      - |
+        Creciendo en el {district} de {hometown}, {name} experimentó {childhood_experience}. {mother_name} siempre {mother_quote}, palabras que aún resuenan. {education} abrió puertas, y {work_experience} después, {name} es un respetado {occupation}.
+      - |
+        La casa de la infancia de {name} estaba ubicada en el {district}, {hometown}. {local_landmark} servía como punto de encuentro. {father_name} trabajaba {father_work_detail}. Con {age_group}, {name} continúa como {occupation}, {reflection}.
+      - |
+        El año {year} marcó el inicio de {name} en {hometown}. {birth_detail}. De {education} a {occupation}, el viaje abarcó {work_experience}. {milestone_memory} permanece grabado en la memoria.
+      - |
+        El {local_landmark} de {hometown} guarda recuerdos de la juventud de {name}. {description_scene}. {parents_description} moldearon la persona en la que {name} se convirtió. Como {occupation} durante {work_experience}, {achievement}.
+      - |
+        Criado en el barrio {district} de {hometown}, {name} aprendió {life_lesson} temprano. {father_name} y {mother_name} inculcaron {value}. {education} llevó a {occupation}, profesión ejercida por {work_experience}.
+      - |
+        {name} llama a {hometown} su hogar. {opening_scene}. {family_background}. {education} fue el punto de inflexión. Ahora {occupation} con {work_experience}, {current_reflection}.
+
+    names:
+      - José García
+      - María Hernández
+      - Juan López
+      - Ana González
+      - Carlos Rodríguez
+      - Laura Martínez
+      - Miguel Ramírez
+      - Sofia Flores
+      - Antonio Sánchez
+      - Carmen Díaz
+    neighborhoods:
+      - Centro Histórico
+      - Polanco
+      - Condesa
+      - Roma
+      - Coyoacán
+      - Zona Rosa
+      - San Ángel
+      - Xochimilco
+      - Tlalpan
+      - Benito Juárez
+
+# ==================== Additional Country Templates ====================
+  澳大利亚:
+    templates:
+      - |
+        {year}年，{name} 在{hometown}的{district}区出生。父亲{father_name} 是{father_job}，母亲{mother_name} 是{mother_occupation}。{childhood_scene}，这是{name} 童年最深刻的记忆。{education} 毕业后，{name} 选择成为一{occupation}，至今已工作{work_experience}。
+      - |
+        {hometown} 的{local_landmark} 附近是{name} 成长的地方。{sensory_detail} 是 TA 记忆中家的味道。{father_name} 和{mother_name} 含辛茹苦将孩子们抚养成人。{age_group} 的{name} 现在是{occupation}，{current_detail}。
+      - |
+        在{street} 长大的{name}，每天清晨都能听到{local_sound}。{father_name} 是位{father_job}，{father_description}。{education} 毕业后进入{occupation} 行业，{achievement}。{work_experience} 年间，{name} 见证了行业的变迁。
+      - |
+        {name} 出生在{hometown} 的一个{housing_type} 家庭。{childhood_event} 是 TA 最珍贵的回忆。{mother_name} 总是{mother_description}，这句话{name} 至今难忘。如今作为{occupation}，{current_status}。
+      - |
+        {hometown} 的{district} 是{name} 的故乡。{year} 年出生时，{birth_context}。{education} 时代在{school_location} 度过，{school_memory}。成为{occupation} 后，{occupation_detail}。
+
+    names:
+      - 李伟
+      - 王芳
+      - 陈静
+      - 杨帆
+      - 张伟
+      - 刘洋
+      - 赵敏
+      - 孙磊
+      - 周婷
+      - 吴强
+    streets:
+      - 悉尼市区
+      - 墨尔本东区
+      - 布里斯班南岸
+      - 珀斯郊区
+      - 阿德莱德西区
+      - 堪培拉北区
+      - 黄金海岸
+      - 达尔文市中心
+    landmarks:
+      - 悉尼歌剧院
+      - 墨尔本联邦广场
+      - 布里斯班河
+      - 大堡礁
+      - 黄金海岸海滩
+      - 珀斯国王公园
+      - 阿德莱德中央市场
+      - 堪培拉国会大厦
+
+  印度尼西亚:
+    templates:
+      - |
+        {year} 年，{name} 在{hometown} 出生。父亲{father_name} 是{father_job}，母亲{mother_name} 是{mother_occupation}。{childhood_scene}，这段记忆至今清晰。{education} 毕业后，{name} 成为一{occupation}，已工作{work_experience}。
+      - |
+        {hometown} 的{local_landmark} 见证了{name} 的成长。{sensory_detail} 是记忆中最熟悉的味道。父母含辛茹苦将{name} 抚养成人。如今{age_group} 的{name} 是{occupation}，{current_detail}。
+      - |
+        在{street} 长大的{name}，童年最期待的是{childhood_event}。{father_name} 是位{father_job}，{father_description}。{education} 改变了{name} 的命运，让 TA 走上{occupation} 的道路。
+      - |
+        {name} 的故事始于{hometown}。{description_opening}。{family_background}。{education} 是人生的转折点，{name} 选择{occupation} 作为职业，{occupation_reason}。
+      - |
+        {year} 年的{season}，{name} 出生在{hometown}。{birth_detail}。{childhood_scene} 构成了 TA 对家的全部想象。{education} 后选择{occupation} 作为职业，{occupation_detail}。
+
+    names:
+      - Budi Santoso
+      - Siti Nurhaliza
+      - Ahmad Wijaya
+      - Dewi Lestari
+      - Agus Hermawan
+      - Rina Kusuma
+      - Hendra Gunawan
+      - Maya Putri
+      - Rizki Pratama
+      - Indah Sari
+    streets:
+      - 雅加达中区
+      - 万隆老城区
+      - 泗水南区
+      - 日惹古城
+      - 巴厘岛登巴萨
+      - 巨港市区
+      - 棉兰北区
+      - 望加锡海边
+    landmarks:
+      - 雅加达独立广场
+      - 婆罗浮屠佛塔
+      - 巴厘岛海滩
+      - 日惹皇宫
+      - 万隆火山
+      - 泗水英雄纪念碑
+      - 巨港安佩拉大桥
+      - 香料群岛
+
+  土耳其:
+    templates:
+      - |
+        {year} 年，{name} 在{hometown} 出生。父亲{father_name} 是{father_job}，母亲{mother_name} 是{mother_occupation}。{childhood_scene}，这段记忆至今清晰。{education} 毕业后，{name} 成为一{occupation}，已工作{work_experience}。
+      - |
+        {hometown} 的{local_landmark} 附近是{name} 成长的地方。{sensory_detail} 是 TA 记忆中家的味道。{father_name} 和{mother_name} 含辛茹苦将孩子们抚养成人。{age_group} 的{name} 现在是{occupation}，{current_detail}。
+      - |
+        在{street} 长大的{name}，每天清晨都能听到{local_sound}。{father_name} 是位{father_job}，{father_description}。{education} 毕业后进入{occupation} 行业，{achievement}。{work_experience} 年间，{name} 见证了行业的变迁。
+      - |
+        {name} 出生在{hometown} 的一个{housing_type} 家庭。{childhood_event} 是 TA 最珍贵的回忆。{mother_name} 总是{mother_description}，这句话{name} 至今难忘。如今作为{occupation}，{current_status}。
+      - |
+        {hometown} 的{district} 区是{name} 的故乡。{year} 年出生时，{birth_context}。{education} 时代在{school_location} 度过，{school_memory}。成为{occupation} 后，{occupation_detail}。
+
+    names:
+      - Ayşe Yılmaz
+      - Mehmet Demir
+      - Fatma Kaya
+      - Mustafa Şahin
+      - Emine Özdemir
+      - Hasan Çelik
+      - Zeynep Aydın
+      - Ali Öztürk
+      - Hatice Kurt
+      - Ibrahim Yıldız
+    streets:
+      - 伊斯坦布尔老城区
+      - 安卡拉中心区
+      - 伊兹密尔海滨
+      - 布尔萨历史区
+      - 安塔利亚旅游区
+      - 卡帕多奇亚
+      - 特拉布宗黑海边
+      - 科尼亚文化区
+    landmarks:
+      - 圣索菲亚大教堂
+      - 蓝色清真寺
+      - 博斯普鲁斯海峡
+      - 棉花堡
+      - 以弗所古城
+      - 格雷梅露天博物馆
+      - 托普卡帕宫
+      - 加拉塔塔
+
+  阿根廷:
+    templates:
+      - |
+        {year} 年布宜诺斯艾利斯的秋天，{name} 在{hometown}的{street}区出生。父亲{father_name}是{father_job}，母亲{mother_name}是{mother_job}。五岁时，{name}常在{local_landmark}附近追逐足球，空气中弥漫着烤牛肉和马黛茶的香气。{education}毕业后，{name}成为一{occupation}，这一干就是{work_experience}。记得{milestone}那天，全家人在圣特尔莫区的老餐馆庆祝到深夜。
+      - |
+        {hometown}的{local_landmark}见证了{name}的成长。{year}年出生时，这座城市正经历{historical_context}。{father_name}在{father_workplace}工作，{mother_name}则是{mother_job}。{sensory_detail}是童年最熟悉的味道。{age_group}的{name}现在是{occupation}，{current_detail}。{unfulfilled_dream}。
+      - |
+        在{street}长大的{name}，童年最期待的是{childhood_event}。父亲{father_name}常说"{father_quote}"，这句话塑造了{name}的价值观。{education}改变了命运，让 TA 走上{occupation}的道路。{work_experience}年间，{name}从青涩新人成长为资深专家，{achievement_detail}。
+      - |
+        {name}的故事始于{hometown}。{description_opening}。{family_background}。{education}是人生的转折点，{name}选择{occupation}作为职业，{occupation_reason}。如今{name}仍住在{hometown}，{current_life}。
+      - |
+        {year}年的{season}，{name}出生在{hometown}。{birth_detail}。{childhood_scene}构成了 TA 对家的全部想象。{education}后选择{occupation}作为职业，{occupation_detail}。{saddest_memory}。
+      - |
+        从{hometown}的{street}出发，{name}的人生已经走过{age_group}。{father_name}在{father_workplace}工作了大半辈子，{mother_name}操持着这个家。{name}成为{occupation}的那天，{milestone_detail}。{turning_point_memory}。
+
+    names:
+      - María González
+      - Juan Rodríguez
+      - Carmen López
+      - Diego Martínez
+      - Lucía Fernández
+      - Carlos García
+      - Ana Pérez
+      - Miguel Sánchez
+      - Sofía Romero
+      - Pablo Díaz
+    streets:
+      - 布宜诺斯艾利斯市区
+      - 巴塔哥尼亚高原
+      - 科尔多瓦中心
+      - 罗萨里奥河边
+      - 门多萨葡萄园区
+      - 拉普拉塔市区
+      - 乌斯怀亚南端
+      - 马德普拉塔海滨
+    landmarks:
+      - 布宜诺斯艾利斯方尖碑
+      - 巴塔哥尼亚冰川
+      - 伊瓜苏瀑布
+      - 安第斯山脉
+      - 博卡区彩色房屋
+      - 七月九日大道
+      - 圣马丁广场
+      - 科隆剧院
+
+  埃及:
+    templates:
+      - |
+        {year} 年，{name} 在{hometown} 出生。父亲{father_name} 是{father_job}，母亲{mother_name} 是{mother_occupation}。{childhood_scene}，这段记忆至今清晰。{education} 毕业后，{name} 成为一{occupation}，已工作{work_experience}。
+      - |
+        {hometown} 的{local_landmark} 附近是{name} 成长的地方。{sensory_detail} 是 TA 记忆中家的味道。{father_name} 和{mother_name} 含辛茹苦将孩子们抚养成人。{age_group} 的{name} 现在是{occupation}，{current_detail}。
+      - |
+        在{street} 长大的{name}，每天清晨都能听到{local_sound}。{father_name} 是位{father_job}，{father_description}。{education} 毕业后进入{occupation} 行业，{achievement}。{work_experience} 年间，{name} 见证了行业的变迁。
+      - |
+        {name} 出生在{hometown} 的一个{housing_type} 家庭。{childhood_event} 是 TA 最珍贵的回忆。{mother_name} 总是{mother_description}，这句话{name} 至今难忘。如今作为{occupation}，{current_status}。
+      - |
+        {hometown} 的{district} 区是{name} 的故乡。{year} 年出生时，{birth_context}。{education} 时代在{school_location} 度过，{school_memory}。成为{occupation} 后，{occupation_detail}。
+
+    names:
+      - Ahmed Hassan
+      - Fatima Mohamed
+      - Mahmoud Ali
+      - Mariam Ibrahim
+      - Hassan Mahmoud
+      - Aisha Ahmed
+      - Mohamed Farid
+      - Nadia Kamal
+      - Ibrahim Said
+      - Mona Hassan
+    streets:
+      - 开罗老城区
+      - 亚历山大海滨
+      - 卢克索古城
+      - 阿斯旺南区
+      - 吉萨金字塔区
+      - 塞得港运河边
+      - 红海度假区
+      - 尼罗河三角洲
+    landmarks:
+      - 吉萨金字塔
+      - 狮身人面像
+      - 卢克索神庙
+      - 开罗塔
+      - 亚历山大灯塔
+      - 尼罗河
+      - 埃及博物馆
+      - 卡拉市场
+
+  加拿大:
+    templates:
+      - |
+        {year} 年，{name} 在{hometown} 出生。父亲{father_name} 是{father_job}，母亲{mother_name} 是{mother_occupation}。{childhood_scene}，这段记忆至今清晰。{education} 毕业后，{name} 成为一{occupation}，已工作{work_experience}。
+      - |
+        {hometown} 的{local_landmark} 见证了{name} 的成长。{sensory_detail} 是记忆中最熟悉的味道。父母含辛茹苦将{name} 抚养成人。如今{age_group} 的{name} 是{occupation}，{current_detail}。
+      - |
+        在{street} 长大的{name}，童年最期待的是{childhood_event}。{father_name} 是位{father_job}，{father_description}。{education} 改变了{name} 的命运，让 TA 走上{occupation} 的道路。
+      - |
+        {name} 的故事始于{hometown}。{description_opening}。{family_background}。{education} 是人生的转折点，{name} 选择{occupation} 作为职业，{occupation_reason}。
+      - |
+        {year} 年的{season}，{name} 出生在{hometown}。{birth_detail}。{childhood_scene} 构成了 TA 对家的全部想象。{education} 后选择{occupation} 作为职业，{occupation_detail}。
+
+    names:
+      - 李伟
+      - 王芳
+      - 陈静
+      - 杨帆
+      - James MacDonald
+      - Sarah Tremblay
+      - Michael Brown
+      - Emily Wilson
+    streets:
+      - 多伦多市区
+      - 温哥华海岸
+      - 蒙特利尔老区
+      - 卡尔加里西区
+      - 渥太华政府区
+      - 埃德蒙顿北区
+      - 魁北克古城
+      - 温尼伯中心
+    landmarks:
+      - 多伦多 CN 塔
+      - 温哥华斯坦利公园
+      - 尼亚加拉大瀑布
+      - 落基山脉
+      - 蒙特利尔老城
+      - 渥太华国会山
+      - 班夫国家公园
+      - 圣劳伦斯河
+
+  南非:
+    templates:
+      - |
+        {year} 年，{name} 在{hometown} 出生。父亲{father_name} 是{father_job}，母亲{mother_name} 是{mother_occupation}。{childhood_scene}，这段记忆至今清晰。{education} 毕业后，{name} 成为一{occupation}，已工作{work_experience}。
+      - |
+        {hometown} 的{local_landmark} 附近是{name} 成长的地方。{sensory_detail} 是 TA 记忆中家的味道。{father_name} 和{mother_name} 含辛茹苦将孩子们抚养成人。{age_group} 的{name} 现在是{occupation}，{current_detail}。
+      - |
+        在{street} 长大的{name}，每天清晨都能听到{local_sound}。{father_name} 是位{father_job}，{father_description}。{education} 毕业后进入{occupation} 行业，{achievement}。{work_experience} 年间，{name} 见证了行业的变迁。
+      - |
+        {name} 出生在{hometown} 的一个{housing_type} 家庭。{childhood_event} 是 TA 最珍贵的回忆。{mother_name} 总是{mother_description}，这句话{name} 至今难忘。如今作为{occupation}，{current_status}。
+      - |
+        {hometown} 的{district} 区是{name} 的故乡。{year} 年出生时，{birth_context}。{education} 时代在{school_location} 度过，{school_memory}。成为{occupation} 后，{occupation_detail}。
+
+    names:
+      - Thabo Mbeki
+      - Nomvula Dlamini
+      - Sipho Nkosi
+      - Precious Mokoena
+      - Mandla Zulu
+      - Busisiwe Khumalo
+      - Bongani Sithole
+      - Lerato Moloi
+      - Jabu Ndlovu
+      - Thandiwe Naidoo
+    streets:
+      - 约翰内斯堡市区
+      - 开普敦海滨
+      - 德班港区
+      - 比勒陀利亚政府区
+      - 伊丽莎白港
+      - 索韦托区
+      - 布隆方丹司法区
+      - 克鲁格公园附近
+    landmarks:
+      - 桌山
+      - 好望角
+      - 克鲁格国家公园
+      - 罗本岛
+      - 约翰内斯堡金矿城
+      - 开普敦 V&A 码头
+      - 德拉戈山脉
+      - 花园大道
+
+
+# ==================== Occupation-Specific Additions ====================
+# These templates add occupation-specific details to enrich the story
+occupations:
+  软件工程师:
+    phrases:
+      - "在{company_type}公司写代码的日子里，{name}逐渐成长为团队的技术骨干。"
+      - "屏幕前的无数个深夜，{name}用代码构建着自己的世界。"
+      - "从初级工程师到技术专家，这条路{name}走了{work_experience}。"
+      - "代码审查、技术讨论、项目上线，这些构成了{name}的日常工作。"
+    achievements:
+      - "主导了公司核心系统的重构，性能提升了 300%。"
+      - "获得年度最佳工程师奖，这是 TA 职业生涯的高光时刻。"
+      - "在技术社区发表了多篇高影响力文章，成为行业内的意见领袖。"
+    details:
+      - "熟悉{tech_stack}等技术栈，是团队不可或缺的技术支柱。"
+      - "远程办公成为常态，家和办公室的界限越来越模糊。"
+
+  教师:
+    phrases:
+      - "站在讲台上的{name}，用知识点亮了一个又一个学生的未来。"
+      - "教案、批改作业、家长会，这些构成了{name}的工作日常。"
+      - "从新手教师到教研组长，{name}在教育行业深耕{work_experience}。"
+    achievements:
+      - "培养的学生中有{num}人考入重点学校，这是{name}最大的骄傲。"
+      - "获得市级优秀教师称号，这是对其教育工作的最大认可。"
+      - "开发的创新课程被多所学校采用，影响了更多教育工作者。"
+    details:
+      - "深知教育的力量，{name}始终把学生放在第一位。"
+      - "即使退休后，仍有学生回来看望，这是教师独有的幸福。"
+
+  医生:
+    phrases:
+      - "手术台前的{name}，用精湛的技术挽救了一个又一个生命。"
+      - "值班、查房、手术，这些构成了{name}的工作节奏。"
+      - "从住院医师到主任医师，{name}在医学领域走了{work_experience}。"
+    achievements:
+      - "成功完成了{num}例高难度手术，在业内享有盛誉。"
+      - "发表的医学论文被国际期刊收录，推动了学科发展。"
+      - "获得患者送来的锦旗，这是{name}最珍视的荣誉。"
+    details:
+      - "深知生命的脆弱，{name}对待每一位患者都格外谨慎。"
+      - "疫情期间的逆行，让{name}更加理解医者仁心的含义。"
+
+  建筑工人:
+    phrases:
+      - "工地上的{name}，用汗水浇筑着城市的未来。"
+      - "钢筋、混凝土、脚手架，这些是{name}的工作伙伴。"
+      - "从学徒到班组长，{name}在建筑行业干了{work_experience}。"
+    achievements:
+      - "参与建造的地标建筑成为城市名片，{name}为此感到自豪。"
+      - "带出的徒弟有{num}人，他们都成了建筑行业的骨干。"
+      - "获得市级劳模称号，这是对一线工人的最高褒奖。"
+    details:
+      - "深知安全的重量，{name}每次上工前都要仔细检查设备。"
+      - "虽然辛苦，但看到自己建起的高楼，{name}觉得一切都值得。"
+
+  餐厅服务员:
+    phrases:
+      - "穿梭在餐桌之间的{name}，用微笑服务着每一位顾客。"
+      - "点餐、上菜、收拾，这些动作{name}已经重复了{work_experience}。"
+      - "从传菜员到领班，{name}在餐饮行业一步步成长。"
+    achievements:
+      - "获得年度最佳服务员称号，顾客满意度达到 99%。"
+      - "培训的新人员工都成了店里的骨干，这是{name}的骄傲。"
+      - "收到顾客的感谢信，这是{name}最温暖的回忆。"
+    details:
+      - "深知服务行业的辛苦，{name}总是耐心对待每一位顾客。"
+      - "记得常客的喜好，这是{name}作为服务员的专业素养。"
+
+  警察:
+    phrases:
+      - "巡逻在街头的{name}，用坚守守护着一方平安。"
+      - "接警、出警、调查，这些构成了{name}的工作日常。"
+      - "从新警到老干警，{name}在警队度过了{work_experience}。"
+    achievements:
+      - "破获了{num}起重大案件，获得市局嘉奖。"
+      - "帮助走失儿童找到家人，这是{name}最开心的时刻。"
+      - "获得人民满意警察称号，这是群众对{name}工作的认可。"
+    details:
+      - "深知责任的重置，{name}每次出警都全力以赴。"
+      - "节假日的坚守，让{name}错过了很多次家庭团聚。"
+
+  护士:
+    phrases:
+      - "病房里的{name}，用细心照料着每一位患者。"
+      - "打针、换药、记录，这些工作{name}已经重复了{work_experience}。"
+      - "从实习护士到护士长，{name}在护理岗位不断成长。"
+    achievements:
+      - "获得优秀护士称号，这是对其专业能力的认可。"
+      - "在疫情一线的表现，让{name}理解了护士的使命。"
+      - "患者康复后的感谢，是{name}继续前行的动力。"
+    details:
+      - "深知护理工作的琐碎，{name}始终保持耐心和细心。"
+      - "夜班是常态，{name}已经习惯了颠倒的作息。"
+
+  销售:
+    phrases:
+      - "奔波在客户之间的{name}，用专业赢得了一个又一个订单。"
+      - "拜访、谈判、签约，这些构成了{name}的工作节奏。"
+      - "从销售新人到销售总监，{name}在商界打拼了{work_experience}。"
+    achievements:
+      - "年度业绩突破{num}万，获得销售冠军称号。"
+      - "开发的大客户成为公司战略合作伙伴，这是{name}的功劳。"
+      - "带领的团队连续{num}年超额完成任务，证明了自己的管理能力。"
+    details:
+      - "深知客户关系的重要，{name}总是用心维护每一个人脉。"
+      - "出差是常态，{name}的足迹遍布全国各地。"
+
+  会计:
+    phrases:
+      - "面对账本的{name}，用严谨守护着公司的财务安全。"
+      - "记账、报税、审计，这些工作{name}已经做了{work_experience}。"
+      - "从出纳到财务总监，{name}在财务领域稳步上升。"
+    achievements:
+      - "发现的财务漏洞为公司挽回{num}万损失，获得嘉奖。"
+      - "通过的 CPA 证书，是{name}专业能力的证明。"
+      - "优化的财务流程提高了效率，这是{name}的专业贡献。"
+    details:
+      - "深知数字背后的责任，{name}对待每一笔账都格外谨慎。"
+      - "月底年底的加班是常态，{name}已经习惯了这种节奏。"
+
+  厨师:
+    phrases:
+      - "灶台前的{name}，用厨艺征服了无数食客的味蕾。"
+      - "切菜、烹饪、摆盘，这些动作{name}已经重复了{work_experience}。"
+      - "从帮厨到主厨，{name}在餐饮行业一步一个脚印。"
+    achievements:
+      - "研发的招牌菜成为餐厅必点，这是{name}的骄傲。"
+      - "获得的厨师大赛奖项，证明了{name}的实力。"
+      - "培养的年轻厨师都成了各餐厅的主厨，这是{name}的成就。"
+    details:
+      - "深知食材的新鲜至关重要，{name}每天亲自挑选原材料。"
+      - "油烟是工作的伴侣，{name}的围裙见证了无数道美味。"
+
+
+
+
+# ==================== Template Combination Helpers ====================
+# Random elements to add variety and specificity
+random_elements:
+  years:
+    china: [1985, 1988, 1990, 1992, 1995, 1998]
+    japan: [1984, 1987, 1989, 1991, 1994, 1997]
+    usa: [1983, 1986, 1990, 1993, 1996, 1999]
+    germany: [1982, 1985, 1988, 1991, 1994, 1997]
+    india: [1986, 1989, 1992, 1995, 1998, 2000]
+    brazil: [1984, 1987, 1990, 1993, 1996, 1999]
+    uk: [1983, 1986, 1989, 1992, 1995, 1998]
+    korea: [1985, 1988, 1991, 1994, 1997, 2000]
+    france: [1982, 1985, 1988, 1991, 1994, 1997]
+    mexico: [1985, 1988, 1991, 1994, 1997, 2000]
+
+  seasons:
+    - 春
+    - 夏
+    - 秋
+    - 冬
+
+  housing_types:
+    china: ["四合院", "单位宿舍", "小区楼房", "城中村自建房", "老式里弄"]
+    japan: ["団地", "一戸建て", "マンション", "アパート", "借家"]
+    usa: ["suburban house", "apartment", "condo", "townhouse", "trailer"]
+    germany: ["Mietwohnung", "Eigenheim", "Plattenbau", "Fachwerkhaus", "Reihenhaus"]
+    india: ["joint family home", "apartment", "independent house", "chawl", "society flat"]
+    brazil: ["casa", "apartamento", "sobrado", "kitnet", "favela"]
+    uk: ["terraced house", "semi-detached", "flat", "cottage", "council house"]
+    korea: ["아파트", "빌라", "원룸", "단독주택", "오피스텔"]
+    france: ["appartement", "maison", "HLM", "pavillon", "studio"]
+    mexico: ["casa", "departamento", "unidad habitacional", "vecindad", "casa de interés social"]
+
+  father_jobs:
+    china: ["工厂工人", "小学教师", "个体户", "公务员", "出租车司机", "建筑工", "售货员", "厨师"]
+    japan: ["会社員", "公務員", "教師", "職人", "店員", "エンジニア", "医師"]
+    usa: ["factory worker", "teacher", "salesperson", "mechanic", "nurse", "manager", "officer worker"]
+    germany: ["Arbeiter", "Lehrer", "Ingenieur", "Verkäufer", "Krankenschwester", "Beamter"]
+    india: ["factory worker", "teacher", "shop owner", "driver", "clerk", "farmer", "engineer"]
+    brazil: ["operário", "professor", "vendedor", "motorista", "enfermeira", "funcionário público"]
+    uk: ["factory worker", "teacher", "shop assistant", "mechanic", "nurse", "office worker"]
+    korea: ["회사원", "공무원", "교사", "자영업자", "운전기사", "간호사", "기술자"]
+    france: ["ouvrier", "professeur", "vendeur", "infirmière", "employé de bureau", "artisan"]
+    mexico: ["obrero", "maestro", "vendedor", "conductor", "enfermera", "empleado de oficina"]
+
+  mother_jobs:
+    china: ["纺织女工", "小学教师", "家庭主妇", "售货员", "护士", "会计", "餐厅服务员"]
+    japan: ["専業主婦", "パート", "看護師", "教師", "店員", "事務員"]
+    usa: ["homemaker", "nurse", "teacher", "salesperson", "office worker", "retail worker"]
+    germany: ["Hausfrau", "Krankenschwester", "Lehrerin", "Verkäuferin", "Bürokauffrau"]
+    india: ["homemaker", "teacher", "nurse", "office worker", "shop assistant"]
+    brazil: ["do lar", "enfermeira", "professora", "vendedora", "funcionária pública"]
+    uk: ["homemaker", "nurse", "teacher", "shop assistant", "office worker", "cleaner"]
+    korea: ["전업주부", "간호사", "교사", "자영업", "회사원", "은행원"]
+    france: ["mère au foyer", "infirmière", "professeure", "vendeuse", "employée de bureau"]
+    mexico: ["ama de casa", "enfermera", "maestra", "vendedora", "empleada de oficina"]
+
+  sensory_details:
+    china: ["早餐摊的豆浆味", "胡同里的槐花香", "菜市场的喧闹声", "邻居家炒菜的香味", "楼下自行车的铃声"]
+    japan: ["朝の焼きたてパンの匂い", "電車のアナウンス", "線香の香り", "商店街の活気", "夕暮れ時のチャイム"]
+    usa: ["smell of freshly cut grass", "sound of school bus", "neighbor's barbecue", "morning coffee aroma", "church bells on Sunday"]
+    germany: ["Geruch von frischem Brot", "Kirchenglocken", "Straßenbahn", "Blumenduft im Frühling", "Weihnachtsmarkt im Winter"]
+    india: ["smell of spices from kitchen", "temple bells", "street vendor calls", "monsoon rain", "incense at prayers"]
+    brazil: ["cheiro de café fresco", "som do samba", "festa junina", "mar no verão", "futebol na TV"]
+    uk: ["smell of rain on pavement", "Sunday roast", "sound of rain", "pub atmosphere", "garden flowers"]
+    korea: ["김치찌개 냄새", "지하철アナウンス", "학교 종소리", "동네 편의점", "아침 신문配達"]
+    france: ["odeur du café", "cloches de l'église", "marché du dimanche", "pain frais", "fleurs au printemps"]
+    mexico: ["olor a café", "música de mariachi", "tacos al pastor", "fiesta patronal", "Día de Muertos"]
+
+  childhood_memories:
+    china: ["和小伙伴在弄堂里跳皮筋", "暑假去外婆家摘果子", "过年收压岁钱", "和父亲一起去菜市场", "看动画片等父母下班"]
+    japan: ["夏祭りの屋台", "家族での温泉旅行", "自転車の練習", "町内のお祭り", "祖父母の家での正月"]
+    usa: ["playing catch with dad", "summer camp", "trick-or-treating on Halloween", "family road trips", "building snowmen"]
+    germany: ["Weihnachten mit der Familie", "Sommerferien im Dorf", "Fahrrad fahren lernen", "Oma's Kuchen", "Fußball spielen"]
+    india: ["Diwali celebrations", "flying kites", "grandmother's stories", "playing gully cricket", "festival sweets"]
+    brazil: ["Carnaval com a família", "futebol na rua", "Natal em família", "praia no verão", "festas de aniversário"]
+    uk: ["Christmas morning", "playing in the garden", "school sports day", "family Sunday lunch", "beach holidays"]
+    korea: ["설날 세배", "한가위 송편", "방학 시골 할머니댁", "동네 친구와 숨바꼭질", "가족 외식"]
+    france: ["Noël en famille", "vacances d'été", "galette des rois", "pique-niques", "fêtes de village"]
+    mexico: ["Navidad en familia", "Día de Muertos", "fiestas patrias", "tamales en domingo", "vacaciones en la playa"]
+
+  school_memories:
+    china: ["高考前的百日誓师", "运动会接力赛夺冠", "和同桌偷偷传纸条", "被老师点名回答问题", "放学路上的小卖部"]
+    japan: ["文化祭の準備", "部活動での汗", "受験勉強の思い出", "修学旅行", "卒業式の涙"]
+    usa: ["homecoming dance", "study groups at the library", "sports team victories", "science fair projects", "prom night"]
+    germany: ["Abitur-Feier", "Klassenfahrten", "Referate vorbereiten", "Pausenhof-Fußball", "Lehrer, der inspirierte"]
+    india: ["exam preparation nights", "annual day performance", "friendship day celebrations", "tuition after school", "college fests"]
+    brazil: ["formatura", "festa junina da escola", "provas de vestibular", "intervalo com amigos", "trabalhos em grupo"]
+    uk: ["GCSE results day", "school trips abroad", "drama productions", "football matches", "teacher who made a difference"]
+    korea: ["수능 시험", "방과 후 동아리", "소풍", "기말고사 공부", "선생님과의 상담"]
+    france: ["baccalauréat", "voyages scolaires", "fêtes de fin d'année", "révisions en bibliothèque", "professeurs marquants"]
+    mexico: ["examen de admisión", "fiestas escolares", "tareas en grupo", "maestros inspiradores", "graduación"]
+
+  local_sounds:
+    china: ["清晨的广场舞音乐", "胡同里的叫卖声", "楼下的自行车铃声", "邻居家的电视声", "学校广播体操"]
+    japan: ["電車のアナウンス", "神社の鐘", "商店街の音楽", "夕暮れのチャイム", "祭りの太鼓"]
+    usa: ["school bus horn", "church bells", "ice cream truck music", "train whistle", "neighbor's lawn mower"]
+    germany: ["Kirchenglocken", "Straßenbahn", "Marktruf", "Fußballstadion", "Oktoberfest-Musik"]
+    india: ["temple bells", "street vendor calls", "train whistle", "mosque azaan", "cricket match cheers"]
+    brazil: ["samba da escola", "vendedor ambulante", "futebol na TV", "carnaval", "música de igreja"]
+    uk: ["church bells", "double-decker bus", "pub chatter", "football crowd", "rain on roof"]
+    korea: ["지하철 안내방송", "절의 종소리", "학교 종", "시장 아줌마", "노래방 음악"]
+    france: ["cloches d'église", "marché animé", "métro", "café animé", "fête foraine"]
+    mexico: ["mariachi", "campanas de iglesia", "mercado", "fútbol", "música de fiesta"]
+
+  father_quotes:
+    china: ["做人要厚道", "知识改变命运", "吃得苦中苦，方为人上人", "家和万事兴", "一分耕耘一分收获"]
+    japan: ["正直者は報われる", "努力は裏切らない", "家族を大切に", "感謝の心を忘れるな", "諦めないで"]
+    usa: ["Hard work pays off", "Family comes first", "Always do your best", "Education is key", "Be kind to others"]
+    germany: ["Ordnung muss sein", "Arbeit macht das Leben süß", "Familie ist alles", "Ehrlich währt am längsten", "Gib niemals auf"]
+    india: ["Mehnat ka phal meetha hota hai", "Family first", "Education is everything", "Respect elders", "Truth always wins"]
+    brazil: ["Trabalho duro compensa", "Família é tudo", "Nunca desista", "Seja honesto", "Educação é o caminho"]
+    uk: ["Hard work never killed anyone", "Family comes first", "Keep calm and carry on", "Honesty is the best policy", "Education opens doors"]
+    korea: ["성실하게 살아가라", "가족을 소중히 해라", "포기하지 마라", "감사한 마음으로 살아라", "노력은 배신하지 않는다"]
+    france: ["Le travail paie toujours", "La famille avant tout", "Ne jamais abandonner", "L'honnêteté avant tout", "L'éducation est la clé"]
+    mexico: ["El trabajo duro siempre paga", "La familia es primero", "Nunca te rindas", "Sé honesto", "La educación es el camino"]
+
+  milestones:
+    china: ["第一次拿到工资给父母买了礼物", "在公司第一次独立负责项目", "买了自己的第一套房子", "孩子出生那天", "获得行业内的认可奖项"]
+    japan: ["初めて給料で親にプレゼント", "入社後初めてのプロジェクト", "マイホーム購入", "子供が生まれた日", "表彰された瞬間"]
+    usa: ["first paycheck", "buying first car", "graduation day", "wedding day", "first home purchase", "child's birth"]
+    germany: ["erstes Gehalt", "Führerschein", "Hochzeit", "Hauskauf", "Geburt des Kindes", "Beförderung"]
+    india: ["first salary", "buying first bike", "wedding", "house warming", "child's birth", "promotion"]
+    brazil: ["primeiro salário", "comprar primeiro carro", "formatura", "casamento", "casa própria", "nascimento do filho"]
+    uk: ["first wages", "driving test pass", "wedding day", "first mortgage", "baby born", "job promotion"]
+    korea: ["첫 월급", "첫 차 구입", "결혼식", "내 집 마련", "자녀 출산", "승진"]
+    france: ["premier salaire", "permis de conduire", "mariage", "achat de maison", "naissance d'un enfant", "promotion"]
+    mexico: ["primer sueldo", "primer coche", "graduación", "boda", "casa propia", "nacimiento del hijo"]
+
+# ==================== Random Elements for New Countries ====================
+  years:
+    australia: [1985, 1988, 1991, 1994, 1997, 2000]
+    indonesia: [1986, 1989, 1992, 1995, 1998, 2001]
+    turkey: [1984, 1987, 1990, 1993, 1996, 1999]
+    argentina: [1985, 1988, 1991, 1994, 1997, 2000]
+    egypt: [1986, 1989, 1992, 1995, 1998, 2001]
+    canada: [1984, 1987, 1990, 1993, 1996, 1999]
+    south_africa: [1985, 1988, 1991, 1994, 1997, 2000]
+
+  housing_types:
+    australia: ["apartment", "house", "townhouse", "unit", "cottage"]
+    indonesia: ["rumah", "apartemen", "kost", "kontrakan", "villa"]
+    turkey: ["apartment", "müstakil ev", "gecekondu", "villa", "köy evi"]
+    argentina: ["casa", "departamento", "ph", "monoblock", "rancho"]
+    egypt: ["شقة", "فيلا", "بيت", "عمارة", "قصر"]
+    canada: ["house", "apartment", "condo", "townhouse", "cabin"]
+    south_africa: ["house", "flat", "townhouse", "rondavel", "mansion"]
+
+  father_jobs:
+    australia: ["worker", "teacher", "salesperson", "mechanic", "nurse", "manager", "officer"]
+    indonesia: ["worker", "teacher", "farmer", "driver", "shop owner", "fisherman", "civil servant"]
+    turkey: ["işçi", "öğretmen", "mühendis", "çiftçi", "esnaf", "memur", "polis"]
+    argentina: ["obrero", "maestro", "vendedor", "mecánico", "enfermera", "empleado", "policía"]
+    egypt: ["عامل", "معلم", "مهندس", "مزارع", "تاجر", "موظف", "شرطي"]
+    canada: ["worker", "teacher", "salesperson", "mechanic", "nurse", "manager", "officer"]
+    south_africa: ["worker", "teacher", "miner", "farmer", "shop owner", "driver", "nurse"]
+
+  mother_jobs:
+    australia: ["homemaker", "nurse", "teacher", "salesperson", "office worker", "retail worker"]
+    indonesia: ["ibu rumah tangga", "guru", "perawat", "pedagang", "pegawai", "bidan"]
+    turkey: ["ev hanımı", "hemşire", "öğretmen", "memur", "eczacı", "doktor"]
+    argentina: ["ama de casa", "enfermera", "maestra", "vendedora", "empleada", "secretaria"]
+    egypt: ["ربة منزل", "معلمة", "ممرضة", "موظفة", "طبيبة", "صيدلانية"]
+    canada: ["homemaker", "nurse", "teacher", "salesperson", "office worker", "retail worker"]
+    south_africa: ["homemaker", "nurse", "teacher", "domestic worker", "shop assistant", "clerk"]
+
+  sensory_details:
+    australia: ["smell of eucalyptus", "sound of kookaburra", "beach waves", "barbecue aroma", "cricket on radio"]
+    indonesia: ["aroma kopi", "suara azan", "bau rempah", "gemericik air", "suara gamelan"]
+    turkey: ["kahve kokusu", "ezan sesi", "deniz havası", "baharat kokusu", "martı sesi"]
+    argentina: ["olor a asado", "sonido de tango", "aroma de café", "viento patagónico", "mate compartido"]
+    egypt: ["رائحة الفول", "صوت الأذان", "رائحة النيل", "صوت السوق", "عبور الفلوكة"]
+    canada: ["smell of maple syrup", "sound of loon call", "hockey on radio", "pine forest scent", "snow crunching"]
+    south_africa: ["smell of braai", "sound of vuvuzela", "ocean breeze", "jacaranda flowers", "lion's roar"]
+
+  childhood_memories:
+    australia: ["playing cricket in backyard", "family beach trips", "Anzac Day parades", "Christmas barbecue", "school sports day"]
+    indonesia: ["bermain layangan", "mudik Lebaran", "jajan pasar", "belajar mengaji", "main sepak bola"]
+    turkey: ["bayram sabahları", "aile piknikleri", "mahalle maçları", "anne yemeği", "dede çiftliği"]
+    argentina: ["asado familiar", "fútbol en la calle", "Dulce de leche", "vacaciones en la costa", "carnaval"]
+    egypt: ["عيد الفطر", "اللعب في الشارع", "حكايات الجدة", "الفول والصباح", "نزهة على النيل"]
+    canada: ["playing hockey", "family camping trips", "Thanksgiving dinner", "building igloos", "Maple Leaf Festival"]
+    south_africa: ["playing soccer", "family braai", "Heritage Day celebration", "visiting grandma's village", "school choir"]
+
+  father_quotes:
+    australia: ["Fair go mate", "Hard work never hurt anyone", "Family comes first", "Always back your mates", "No worries"]
+    indonesia: ["Rajin pang pandai", "Hormat orang tua", "Jangan mudah menyerah", "Keluarga nomor satu", "Jujur itu penting"]
+    turkey: ["Aile her şeydir", "Dürüstlük en iyi politikadır", "Asla vazgeçme", "Büyüklerine saygı", "Alın teri kutsaldır"]
+    argentina: ["El que no arriesga no gana", "La familia es primero", "Nunca te rindas", "El trabajo dignifica", "Sé honesto"]
+    egypt: ["الصبر مفتاح الفرج", "العائلة أولاً", "العمل شرف", "الصدق نجاة", "احترم الكبير"]
+    canada: ["Sorry goes a long way", "Hard work pays off", "Family comes first", "Stay humble", "Give back to community"]
+    south_africa: ["Ubuntu - I am because we are", "Work hard", "Respect your elders", "Family first", "Never give up"]
+
+  milestones:
+    australia: ["first paycheck", "buying first car", "graduation day", "wedding day", "first home purchase", "child's birth"]
+    indonesia: ["gaji pertama", "beli motor pertama", "wisuda", "pernikahan", "beli rumah pertama", "kelahiran anak"]
+    turkey: ["ilk maaş", "ilk araba", "mezuniyet", "düğün", "ev alma", "çocuk sahibi olmak"]
+    argentina: ["primer sueldo", "primer auto", "graduación", "casamiento", "casa propia", "nacimiento del hijo"]
+    egypt: ["أول راتب", "شراء أول سيارة", "التخرج", "الزواج", "شراء أول منزل", "مولد الطفل"]
+    canada: ["first paycheck", "buying first car", "graduation day", "wedding day", "first home purchase", "child's birth"]
+    south_africa: ["first salary", "buying first car", "graduation", "wedding", "buying first home", "birth of child"]

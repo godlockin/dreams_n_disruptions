@@ -1,0 +1,35 @@
+[project]
+name = "dreams-n-disruptions"
+version = "0.1.0"
+description = "Simulator for Dreams & Disruptions foresight card game"
+requires-python = ">=3.12"
+dependencies = [
+    "google-cloud-aiplatform>=1.50.0,<2.0.0",
+    "pyyaml>=6.0",
+    "pydantic>=2.0.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "anthropic>=0.50.0",
+]
+
+[project.scripts]
+dnd = "run:main"
+
+[tool.uv]
+dev-dependencies = [
+    "black>=24.0.0",
+    "ruff>=0.3.0",
+    "mypy>=1.8.0",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
