@@ -7,36 +7,57 @@ __pycache__/
 .venv/
 venv/
 
+# Python packaging
+*.egg-info/
+dist/
+build/
+*.egg
+
 # Environment
 .env
-*.env.local
+.env.local
+*.env
 
 # Worktrees
 .worktrees/
 worktrees/
 
-# GCP Auth（敏感文件）
+# GCP Auth (敏感文件)
 gcp-auth.json
 service-account-key.json
 
-# Data & Output
-data/personas.db
-data/cards.json
-output/*.md
-output/*.json
+# Data & Output (保持 output 和 db 文件不提交)
+output/
+# data/personas.db
+data/cards.db
 *.sqlite3
 
 # IDE
 .idea/
 .vscode/
 *.swp
+*.swo
+*~
 
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Claude Code
 .claude/
 
 # Playwright MCP
 .playwright-mcp/
+
+# Serena MCP
+.serena/
+
+# Logs
+*.log
+logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/

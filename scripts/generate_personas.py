@@ -85,6 +85,20 @@ async def generate_personas(
 
     factory = PersonaFactory(ai_provider)
 
+    # Check existing personas in database to avoid overwriting
+    print(f"Checking existing personas in database...")
+    existing_count = 0
+    max_existing_id = 0
+    with PersonaRepository(db_path) as repo:
+        existing_count = repo.count()
+        if existing_count > 0:
+            all_personas = repo.get_all()
+            max_existing_id = max(p.id for p in all_personas)
+
+    start_id = max_existing_id + 1
+    print(f"Existing personas: {existing_count} (max ID: {max_existing_id})")
+    print(f"Starting new persona generation from ID: {start_id}")
+
     # Generate personas
     print(f"Generating {count} personas...")
     print(f"Concurrency: {max_concurrent} parallel requests")
@@ -95,10 +109,10 @@ async def generate_personas(
     # Create semaphore for concurrency control
     semaphore = asyncio.Semaphore(max_concurrent)
 
-    # Create tasks for all personas
+    # Create tasks for all personas, starting from next available ID
     tasks = [
-        generate_persona(factory, i, semaphore, db_path, batch_size, personas, count)
-        for i in range(1, count + 1)
+        generate_persona(factory, start_id + i, semaphore, db_path, batch_size, personas, count)
+        for i in range(count)
     ]
 
     # Run all tasks and collect results

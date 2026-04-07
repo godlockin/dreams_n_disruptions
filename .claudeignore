@@ -1,0 +1,40 @@
+# Claude Code 忽略模式
+
+# 生成输出
+output/
+
+# 数据文件 (大文件，可重新生成)
+data/personas.db
+data/cards.db
+
+# 环境
+.venv/
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+logs/
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Claude Code 内部
+.claude/projects/
+.claude/plans/
+
+# Serena MCP
+.serena/
+
+# Playwright MCP
+.playwright-mcp/

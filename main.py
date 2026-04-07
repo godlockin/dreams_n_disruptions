@@ -125,6 +125,58 @@ async def main():
         action="store_true",
         help="Enable expert commentary from anthropologist, headhunter, and psychologist perspectives",
     )
+    parser.add_argument(
+        "--more",
+        type=str,
+        nargs="+",
+        metavar="KEYWORD",
+        help="Prefer personas with these attributes (occupation keywords, e.g., --more IT 工程师 医生)",
+    )
+    parser.add_argument(
+        "--fewer",
+        type=str,
+        nargs="+",
+        metavar="KEYWORD",
+        help="Exclude or reduce personas with these attributes (occupation keywords, e.g., --fewer 囚犯 家庭主妇)",
+    )
+    parser.add_argument(
+        "--age-group",
+        type=str,
+        nargs="+",
+        choices=["18-25 岁", "26-35 岁", "36-50 岁", "51-65 岁", "65 岁以上"],
+        metavar="AGE_GROUP",
+        help="Filter by age groups (e.g., --age-group 18-25 岁 26-35 岁)",
+    )
+    parser.add_argument(
+        "--education",
+        type=str,
+        nargs="+",
+        choices=["小学", "初中", "高中/中专", "大学本科", "硕士研究生", "博士研究生"],
+        metavar="EDUCATION",
+        help="Filter by education level (e.g., --education 大学本科 硕士研究生)",
+    )
+    parser.add_argument(
+        "--gender",
+        type=str,
+        nargs="+",
+        choices=["男", "女"],
+        metavar="GENDER",
+        help="Filter by gender (e.g., --gender 男)",
+    )
+    parser.add_argument(
+        "--country-exclude",
+        type=str,
+        nargs="+",
+        metavar="COUNTRY",
+        help="Exclude specific countries (e.g., --country-exclude 美国 日本)",
+    )
+    parser.add_argument(
+        "--custom",
+        type=str,
+        nargs="+",
+        metavar="NAME",
+        help="Summon specific custom personas by name (e.g., --custom 马云 毛泽东)",
+    )
 
     args = parser.parse_args()
 
@@ -156,19 +208,7 @@ async def main():
         print("Run with --init-personas first to generate personas.")
         sys.exit(1)
 
-    with PersonaRepository(config.personas.database) as repo:
-        total = repo.count()
-        print(f"Found {total} personas in database")
-
-        if total < args.personas:
-            print(f"Error: Not enough personas. Need {args.personas}, have {total}")
-            sys.exit(1)
-
-        # Draw diverse personas
-        personas = repo.draw(count=args.personas, ensure_diversity=True)
-        print(f"Selected {len(personas)} diverse personas")
-
-    # Determine AI provider
+    # Determine AI provider early (needed for name resolution)
     # --provider CLI arg takes precedence, then --mock-ai, then config.yaml
     provider = args.provider
     if provider is None and args.mock_ai:
@@ -203,6 +243,71 @@ async def main():
             max_retries=config.ai.max_retries,
             credentials_path=config.ai.credentials_path or None,
         )
+
+    with PersonaRepository(config.personas.database, ai_provider=ai_provider) as repo:
+        total = repo.count()
+        custom_total = repo.count_custom()
+        print(f"Found {total} personas in main table, {custom_total} in custom_personas table")
+
+        if total + custom_total < args.personas:
+            print(f"Error: Not enough personas. Need {args.personas}, have {total + custom_total}")
+            sys.exit(1)
+
+        # Build filters from CLI arguments
+        filters = {}
+        if args.more:
+            filters["occupation_contains"] = args.more
+            print(f"Filter: Prefer occupations containing: {', '.join(args.more)}")
+        if args.fewer:
+            filters["occupation_exclude"] = args.fewer
+            print(f"Filter: Exclude occupations containing: {', '.join(args.fewer)}")
+        if args.age_group:
+            filters["age_group"] = args.age_group
+            print(f"Filter: Age groups: {', '.join(args.age_group)}")
+        if args.education:
+            filters["education"] = args.education
+            print(f"Filter: Education levels: {', '.join(args.education)}")
+        if args.gender:
+            filters["gender"] = args.gender
+            print(f"Filter: Gender: {', '.join(args.gender)}")
+        if args.country_exclude:
+            filters["country_exclude"] = args.country_exclude
+            print(f"Filter: Exclude countries: {', '.join(args.country_exclude)}")
+
+        # Draw personas with optional custom summons
+        if args.custom:
+            print(f"\nSummoning custom personas: {', '.join(args.custom)}")
+            # Resolve names with AI before summoning
+            resolved_names = []
+            for name in args.custom:
+                # Try local alias first
+                resolved = repo.resolve_name_with_alias(name)
+                if resolved != name:
+                    print(f"  [Alias] {name} → {resolved}")
+                    resolved_names.append(resolved)
+                else:
+                    # No alias found, use original name for search
+                    # AI resolution is only for ambiguous nicknames, not full names
+                    resolved_names.append(name)
+
+            personas = repo.draw_with_custom(
+                count=args.personas,
+                custom_names=resolved_names,
+                filters=filters if filters else None
+            )
+        else:
+            # Draw diverse personas with optional filters
+            if filters:
+                print(f"Applying filters: {filters}")
+            personas = repo.draw(count=args.personas, ensure_diversity=True, filters=filters if filters else None)
+
+        if len(personas) < args.personas:
+            print(f"Warning: Only found {len(personas)} personas matching filters (needed {args.personas})")
+            if len(personas) == 0:
+                print("Error: No personas match the specified filters. Try relaxing constraints.")
+                sys.exit(1)
+
+        print(f"\nSelected {len(personas)} diverse personas")
 
     # Generate or use topic
     if args.skip_topic_generation:
