@@ -41,6 +41,50 @@ export GOOGLE_APPLICATION_CREDENTIALS=$(pwd)/gcp-auth.json
 export ANTHROPIC_API_KEY=your-api-key
 ```
 
+### 初始化人设数据库
+
+首次使用需要生成人设数据到数据库：
+
+```bash
+# 批量生成随机人设（默认 100 个）
+python scripts/generate_personas.py
+
+# 指定生成数量
+python scripts/generate_personas.py --count 200
+
+# 指定 AI 提供商
+python scripts/generate_personas.py --provider mock      # Mock AI (测试)
+python scripts/generate_personas.py --provider vertexai  # Vertex AI
+python scripts/generate_personas.py --provider anthropic # Anthropic
+```
+
+### 添加自定义名人
+
+使用交互式脚本添加特定名人或角色，支持审核和重新生成：
+
+```bash
+# 生成名人（交互式审核）
+python scripts/simulate_persona.py --name "马云"
+
+# 使用真实 AI API 生成名人
+python scripts/simulate_persona.py --name "马斯克" --provider vertexai
+
+# 根据描述生成普通人
+python scripts/simulate_persona.py --prompt "一个 35 岁的单身母亲，在科技公司工作"
+
+# 指定完整信息生成
+python scripts/simulate_persona.py --name "张三" --country "中国" --occupation "医生"
+
+# 保存到 custom_personas 表（用于 --custom 召唤）
+python scripts/simulate_persona.py --name "秦始皇" --custom
+```
+
+交互式审核流程：
+1. AI 生成名人档案
+2. 显示完整信息供审核
+3. 选择：`approve` (通过), `regenerate` (重新生成), `edit` (手动编辑), `quit` (退出)
+4. 通过后保存到数据库
+
 ### 运行游戏
 
 ```bash
