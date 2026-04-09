@@ -5,7 +5,7 @@ import sys
 from src.config import load_config
 from src.persona_repository import PersonaRepository
 from src.persona_factory import PersonaFactory
-from src.ai_provider.vertex_ai import VertexAIProvider
+from src.ai_provider import create_provider
 
 
 def main():
@@ -15,14 +15,8 @@ def main():
     print(f'= 补充生成缺失的 persona #{missing_id} =\n')
 
     config = load_config()
-    provider = VertexAIProvider(
-        project_id=config.ai.project_id,
-        model=config.ai.model,
-        fallback_model=config.ai.fallback_model,
-        location=config.ai.location,
-        max_retries=config.ai.max_retries,
-    )
-    factory = PersonaFactory(provider)
+    ai_provider = create_provider(config.ai)
+    factory = PersonaFactory(ai_provider)
 
     with PersonaRepository(db_path) as repo:
         # Check if already exists

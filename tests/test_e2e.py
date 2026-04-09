@@ -35,6 +35,7 @@ def create_test_personas(count: int = 8) -> list[Persona]:
             id=i,
             name=f"Player{i}",
             country=countries[(i - 1) % len(countries)],
+            gender="男" if i % 2 == 0 else "女",
             age_group="26-35 岁",
             occupation=occupations[(i - 1) % len(occupations)],
             economic_status="中产阶级",
@@ -47,7 +48,8 @@ def create_test_personas(count: int = 8) -> list[Persona]:
     ]
 
 
-def test_full_game_with_mock_ai():
+@pytest.mark.asyncio
+async def test_full_game_with_mock_ai():
     """Test complete game flow with Mock AI."""
     # Setup
     personas = create_test_personas(8)
@@ -56,11 +58,11 @@ def test_full_game_with_mock_ai():
 
     # Run game
     engine = GameEngine(personas, deck, provider)
-    result = engine.run()
+    result = await engine.run()
 
     # Verify structure
     assert "intro" in result
-    assert "rounds" in result
+    assert "phases" in result
     assert "final_summary" in result
 
     # Verify intro
@@ -68,27 +70,28 @@ def test_full_game_with_mock_ai():
     assert len(result["intro"]["personas"]) == 8
 
     # Verify 4 rounds
-    assert len(result["rounds"]) == 4
+    assert len(result["phases"]) == 4
 
     # Verify each round
-    for i, round_data in enumerate(result["rounds"]):
-        assert "phase" in round_data
-        assert "cards_drawn" in round_data
-        assert "speeches" in round_data
-        assert "facilitator_summary" in round_data
-        assert len(round_data["speeches"]) == 8  # 8 players
+    for phase_data in result["phases"]:
+        assert "phase" in phase_data
+        assert "cards_drawn" in phase_data
+        assert "rounds" in phase_data
+        assert "facilitator_summary" in phase_data
+        assert len(phase_data["rounds"]) == 8
 
     # Verify phases
-    assert result["rounds"][0]["phase"] == "Building Hybrid Futures"
-    assert result["rounds"][1]["phase"] == "Forging Pathways"
-    assert result["rounds"][2]["phase"] == "Transcending Disruptions"
-    assert result["rounds"][3]["phase"] == "Wrapping Up"
+    assert result["phases"][0]["phase"] == "情景设置阶段"
+    assert result["phases"][1]["phase"] == "事件响应阶段"
+    assert result["phases"][2]["phase"] == "身份响应阶段"
+    assert result["phases"][3]["phase"] == "总结阶段"
 
     # Verify final summary exists
     assert result["final_summary"]
 
 
-def test_full_game_with_reporter():
+@pytest.mark.asyncio
+async def test_full_game_with_reporter():
     """Test complete game flow with report generation."""
     with tempfile.TemporaryDirectory() as tmpdir:
         # Setup
@@ -98,7 +101,7 @@ def test_full_game_with_reporter():
 
         # Run game
         engine = GameEngine(personas, deck, provider)
-        result = engine.run()
+        result = await engine.run()
 
         # Generate reports
         reporter = Reporter(tmpdir)
@@ -115,7 +118,7 @@ def test_full_game_with_reporter():
         with open(files["json"], "r", encoding="utf-8") as f:
             data = json.load(f)
         assert "intro" in data
-        assert "rounds" in data
+        assert "phases" in data
 
         # Verify Markdown has content
         with open(files["markdown"], "r", encoding="utf-8") as f:
@@ -167,6 +170,7 @@ def test_game_engine_with_real_deck():
         personas = create_test_personas(4)
         provider = MockAIProvider("Test")
         engine = GameEngine(personas, loaded_deck, provider)
-        result = engine.run()
+        import asyncio
+        result = asyncio.run(engine.run())
 
-        assert len(result["rounds"]) == 4
+        assert len(result["phases"]) == 4

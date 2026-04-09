@@ -2,7 +2,6 @@
 """Test persona generation for comprehensive logical consistency."""
 from src.persona_factory import PersonaFactory
 from src.ai_provider.mock_ai import MockAIProvider
-from collections import Counter
 
 # Create factory with mock AI
 factory = PersonaFactory(MockAIProvider())

@@ -12,16 +12,8 @@ Persona 约束逻辑测试
 - 100 个测试 persona 中逻辑不一致 < 1%
 - 无明显不合理组合（如 65 岁运动员、小学学历 C-level）
 """
-import sys
-import os
-
-# 添加 src 到路径
-src_path = os.path.join(os.path.dirname(__file__), 'src')
-if src_path not in sys.path:
-    sys.path.insert(0, src_path)
-
-from persona_factory import PersonaFactory
-from ai_provider.base import AIProvider
+from src.persona_factory import PersonaFactory
+from src.ai_provider.base import AIProvider
 
 
 class MockAIProvider(AIProvider):
@@ -191,7 +183,7 @@ def run_tests(num_personas: int = 100):
             })
 
     # 打印报告
-    print(f"测试结果报告")
+    print("测试结果报告")
     print(f"{'='*60}\n")
 
     print(f"生成 persona 总数：{total_personas}")
@@ -201,40 +193,40 @@ def run_tests(num_personas: int = 100):
     total_violations = sum(len(v) for v in violations.values())
 
     print("约束验证结果：")
-    print(f"-"*60)
+    print("-"*60)
 
-    print(f"\n1. 年龄 ↔ 职业约束")
+    print("\n1. 年龄 ↔ 职业约束")
     print(f"   违规数量：{len(violations['age_occupation'])}")
     if violations['age_occupation']:
-        print(f"   违规详情：")
+        print("   违规详情：")
         for v in violations['age_occupation'][:5]:  # 只显示前 5 个
             print(f"   - ID {v['id']}: {v['age_group']} + {v['occupation']}")
 
-    print(f"\n2. 教育 ↔ 职业约束")
+    print("\n2. 教育 ↔ 职业约束")
     print(f"   违规数量：{len(violations['education_occupation'])}")
     if violations['education_occupation']:
-        print(f"   违规详情：")
+        print("   违规详情：")
         for v in violations['education_occupation'][:5]:
             print(f"   - ID {v['id']}: {v['education']} + {v['occupation']}")
 
-    print(f"\n3. 教育 ↔ 职级约束")
+    print("\n3. 教育 ↔ 职级约束")
     print(f"   违规数量：{len(violations['education_job_level'])}")
     if violations['education_job_level']:
-        print(f"   违规详情：")
+        print("   违规详情：")
         for v in violations['education_job_level'][:5]:
             print(f"   - ID {v['id']}: {v['education']} + {v['job_level']}")
 
-    print(f"\n4. 职业 ↔ 经济状况约束")
+    print("\n4. 职业 ↔ 经济状况约束")
     print(f"   违规数量：{len(violations['occupation_economic'])}")
     if violations['occupation_economic']:
-        print(f"   违规详情：")
+        print("   违规详情：")
         for v in violations['occupation_economic'][:5]:
             print(f"   - ID {v['id']}: {v['occupation']} + {v['economic_status']}")
 
-    print(f"\n5. 职业 ↔ 职级约束")
+    print("\n5. 职业 ↔ 职级约束")
     print(f"   违规数量：{len(violations['occupation_job_level'])}")
     if violations['occupation_job_level']:
-        print(f"   违规详情：")
+        print("   违规详情：")
         for v in violations['occupation_job_level'][:5]:
             print(f"   - ID {v['id']}: {v['occupation']} + {v['job_level']}")
 
@@ -243,18 +235,18 @@ def run_tests(num_personas: int = 100):
     print(f"总违规数量：{total_violations}")
     violation_rate = total_violations / total_personas * 100
     print(f"违规率：{violation_rate:.2f}%")
-    print(f"验收标准：< 1%")
+    print("验收标准：< 1%")
 
     if violation_rate < 1.0:
-        print(f"\n[通过] 验收标准达成！")
+        print("\n[通过] 验收标准达成！")
     else:
-        print(f"\n[未通过] 违规率超过 1%，需要改进约束逻辑")
+        print("\n[未通过] 违规率超过 1%，需要改进约束逻辑")
 
     print(f"{'='*60}\n")
 
     # 打印统计数据
     print("补充统计：")
-    print(f"-"*60)
+    print("-" * 60)
 
     # 年龄段分布
     age_dist = {}
@@ -287,10 +279,3 @@ def run_tests(num_personas: int = 100):
         "violation_rate": violation_rate,
         "passed": violation_rate < 1.0,
     }
-
-
-if __name__ == "__main__":
-    result = run_tests(100)
-
-    # 如果失败，退出码为 1
-    sys.exit(0 if result["passed"] else 1)

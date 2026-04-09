@@ -1,15 +1,18 @@
 """Game Engine for Dreams & Disruptions simulator."""
 import asyncio
+import json
 from enum import Enum
 from dataclasses import dataclass, field
+from pathlib import Path
+import os
+import sys
 from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     from .persona import Persona
-    from .card import Deck, Card
+    from .card import Deck
     from .ai_provider.base import AIProvider
     from .player_agent import PlayerAgent
-    from .facilitator_agent import FacilitatorAgent
 
 
 class Phase(Enum):
@@ -57,7 +60,7 @@ class GameState:
     """State machine for the game."""
     phase: Phase
     all_speeches: list[str] = field(default_factory=list)
-    all_cards_drawn: list[dict] = field(default_factory=dict)
+    all_cards_drawn: dict[str, dict] = field(default_factory=dict)
     context_summary: str = ""  # Compressed context from facilitator
 
 
@@ -88,6 +91,11 @@ class GameEngine:
         ai_provider: "AIProvider",
         topic: str = "AI 对未来工作的影响",  # Default fallback
         enable_expert_commentary: bool = False,  # NEW: Expert commentary flag
+        ai_provider_player: Optional["AIProvider"] = None,
+        ai_provider_facilitator: Optional["AIProvider"] = None,
+        ai_provider_facilitator_final: Optional["AIProvider"] = None,
+        ai_provider_expert: Optional["AIProvider"] = None,
+        expert_commentary_async: bool = False,
     ):
         """Initialize game engine.
 
@@ -104,6 +112,8 @@ class GameEngine:
         self.ai_provider = ai_provider
         self.topic = topic
         self.enable_expert_commentary = enable_expert_commentary
+        self.expert_commentary_async = expert_commentary_async
+        self._checkpoint_path: Optional[Path] = None
 
         # Initialize game state
         self.state = GameState(
@@ -117,21 +127,29 @@ class GameEngine:
         from .player_agent import PlayerAgent
         from .facilitator_agent import FacilitatorAgent
 
+        player_provider = ai_provider_player or ai_provider
+        facilitator_provider = ai_provider_facilitator or ai_provider
+        facilitator_final_provider = ai_provider_facilitator_final or facilitator_provider
+        expert_provider = ai_provider_expert or ai_provider
+
         # Create player agents
         self.player_agents: list[PlayerAgent] = [
-            PlayerAgent(persona, ai_provider) for persona in personas
+            PlayerAgent(persona, player_provider) for persona in personas
         ]
 
         # Create facilitator
-        self.facilitator = FacilitatorAgent(ai_provider)
+        self.facilitator = FacilitatorAgent(
+            facilitator_provider,
+            ai_provider_final=facilitator_final_provider,
+        )
 
         # NEW: Create expert commentator (if enabled)
         self.expert_commentator = None
         if enable_expert_commentary:
             from .expert_commentator import ExpertCommentator
-            self.expert_commentator = ExpertCommentator(ai_provider)
+            self.expert_commentator = ExpertCommentator(expert_provider)
 
-    async def run(self) -> dict:
+    async def run(self, checkpoint_dir: Optional[str] = None) -> dict:
         """Execute complete game flow.
 
         Returns:
@@ -142,16 +160,37 @@ class GameEngine:
             "phases": [],
         }
 
+        checkpoint_path = Path(checkpoint_dir) if checkpoint_dir else None
+        self._checkpoint_path = checkpoint_path
+        if checkpoint_path:
+            checkpoint_path.mkdir(parents=True, exist_ok=True)
+            (checkpoint_path / "progress.json").write_text(
+                json.dumps(result, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
         # Run each phase
-        for phase in Phase:
+        for idx, phase in enumerate(Phase, 1):
             self.state.phase = phase
+            print(f"\n[Phase {idx}/4] {str(phase)}")
             phase_result = await self._run_phase(phase)
             result["phases"].append(phase_result)
+            if checkpoint_path:
+                (checkpoint_path / "progress.json").write_text(
+                    json.dumps(result, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
 
         # Generate final summary
+        print("\n[Final] 生成最终总结…")
         result["final_summary"] = self.facilitator.generate_final_summary(
             result["phases"]
         )
+        if checkpoint_path:
+            (checkpoint_path / "progress.json").write_text(
+                json.dumps(result, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
 
         return result
 
@@ -179,6 +218,11 @@ class GameEngine:
             rounds=[],
             facilitator_summary="",
         )
+        if self._checkpoint_path:
+            (self._checkpoint_path / f"phase_{phase.value}_draft.json").write_text(
+                json.dumps(self._phase_to_dict(phase_record), ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
 
         # ============ Phase 1: Building Hybrid Futures ============
         if phase == Phase.BUILDING_HYBRID_FUTURES:
@@ -197,6 +241,7 @@ class GameEngine:
             # All 8 players speak in order - can be parallelized since all see same cards
             # Use parallel execution for better performance
             phase_cards = phase_record.cards_drawn
+            print(f"[Phase 1] 并行生成 {len(self.player_agents)} 位玩家发言…")
             tasks = [
                 self._run_round_async(
                     round_number=i + 1,
@@ -210,61 +255,91 @@ class GameEngine:
             phase_record.rounds = list(round_records)
             for round_record in round_records:
                 self.state.all_speeches.append(round_record.speech)
+            if self._checkpoint_path:
+                (self._checkpoint_path / f"phase_{phase.value}_draft.json").write_text(
+                    json.dumps(self._phase_to_dict(phase_record), ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
 
         # ============ Phase 2: Forging Pathways ============
         elif phase == Phase.FORGING_PATHWAYS:
-            # Each player draws their own event card
-            # Must be sequential because each player gets a different card
+            drawn: list[dict] = []
             for i, agent in enumerate(self.player_agents):
-                # Draw 1 driver of change card for this player
                 event_card = self.deck.draw_drivers_of_change(count=1)[0]
+                event_dict = event_card.to_dict()
+                drawn.append(
+                    {
+                        "player": i + 1,
+                        "type": "事件卡",
+                        "card": event_dict,
+                    }
+                )
+                self.state.all_cards_drawn[f"event_p{i+1}"] = event_dict
 
-                phase_record.cards_drawn.append({
-                    "player": i + 1,
-                    "type": "事件卡",
-                    "card": event_card.to_dict(),
-                })
+            phase_record.cards_drawn = drawn
 
-                self.state.all_cards_drawn[f"event_p{i+1}"] = event_card.to_dict()
-
-                round_record = self._run_round(
+            print(f"[Phase 2] 并行生成 {len(self.player_agents)} 位玩家发言…")
+            tasks = [
+                self._run_round_async(
                     round_number=i + 1,
                     agent=agent,
                     phase=phase,
-                    phase_cards=[{"type": "事件卡", "card": event_card.to_dict()}],
+                    phase_cards=[{"type": "事件卡", "card": drawn[i]["card"]}],
                 )
-                phase_record.rounds.append(round_record)
+                for i, agent in enumerate(self.player_agents)
+            ]
+            round_records = await asyncio.gather(*tasks)
+            phase_record.rounds = list(round_records)
+            for round_record in round_records:
                 self.state.all_speeches.append(round_record.speech)
+            if self._checkpoint_path:
+                (self._checkpoint_path / f"phase_{phase.value}_draft.json").write_text(
+                    json.dumps(self._phase_to_dict(phase_record), ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
 
         # ============ Phase 3: Transcending Disruptions ============
         elif phase == Phase.TRANSCENDING_DISRUPTIONS:
-            # Each player draws their own identity card
-            # Must be sequential because each player gets a different card
+            drawn = []
             for i, agent in enumerate(self.player_agents):
-                # Draw 1 leader/movement card for this player
                 identity_card = self.deck.draw_leader_or_movement()
+                identity_dict = identity_card.to_dict()
+                drawn.append(
+                    {
+                        "player": i + 1,
+                        "type": "身份卡",
+                        "card": identity_dict,
+                    }
+                )
+                self.state.all_cards_drawn[f"identity_p{i+1}"] = identity_dict
 
-                phase_record.cards_drawn.append({
-                    "player": i + 1,
-                    "type": "身份卡",
-                    "card": identity_card.to_dict(),
-                })
+            phase_record.cards_drawn = drawn
 
-                self.state.all_cards_drawn[f"identity_p{i+1}"] = identity_card.to_dict()
-
-                round_record = self._run_round(
+            print(f"[Phase 3] 并行生成 {len(self.player_agents)} 位玩家发言…")
+            tasks = [
+                self._run_round_async(
                     round_number=i + 1,
                     agent=agent,
                     phase=phase,
-                    phase_cards=[{"type": "身份卡", "card": identity_card.to_dict()}],
+                    phase_cards=[{"type": "身份卡", "card": drawn[i]["card"]}],
                 )
-                phase_record.rounds.append(round_record)
+                for i, agent in enumerate(self.player_agents)
+            ]
+            round_records = await asyncio.gather(*tasks)
+            phase_record.rounds = list(round_records)
+            for round_record in round_records:
                 self.state.all_speeches.append(round_record.speech)
+            if self._checkpoint_path:
+                (self._checkpoint_path / f"phase_{phase.value}_draft.json").write_text(
+                    json.dumps(self._phase_to_dict(phase_record), ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
 
         # ============ Phase 4: Wrapping Up ============
         elif phase == Phase.WRAPPING_UP:
             # All players give final reflections, no cards drawn
             # Can be parallelized since no new cards are drawn
+            print(f"[Phase 4] 并行生成 {len(self.player_agents)} 位玩家总结发言…")
             tasks = [
                 self._run_round_async(
                     round_number=i + 1,
@@ -278,13 +353,24 @@ class GameEngine:
             phase_record.rounds = list(round_records)
             for round_record in round_records:
                 self.state.all_speeches.append(round_record.speech)
+            if self._checkpoint_path:
+                (self._checkpoint_path / f"phase_{phase.value}_draft.json").write_text(
+                    json.dumps(self._phase_to_dict(phase_record), ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
 
         # Facilitator summarizes this phase
+        print("[Facilitator] 生成主持人小结…")
         phase_record.facilitator_summary = self.facilitator.summarize_phase(
             phase,
             [r.speech for r in phase_record.rounds],
             self.state.all_cards_drawn,
         )
+        if self._checkpoint_path:
+            (self._checkpoint_path / f"phase_{phase.value}_draft.json").write_text(
+                json.dumps(self._phase_to_dict(phase_record), ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
 
         # NEW: Generate expert commentary if enabled
         if self.enable_expert_commentary and self.expert_commentator:
@@ -297,22 +383,36 @@ class GameEngine:
             ]
             phase_cards = phase_record.cards_drawn
 
-            # Generate expert commentary (ExpertCommentator methods are async)
-            anthropologist = await self.expert_commentator.comment_on_phase(
-                "anthropologist", str(phase), phase_speeches, phase_cards
-            )
-            headhunter = await self.expert_commentator.comment_on_phase(
-                "headhunter", str(phase), phase_speeches, phase_cards
-            )
-            psychologist = await self.expert_commentator.comment_on_phase(
-                "psychologist", str(phase), phase_speeches, phase_cards
-            )
+            if self.expert_commentary_async:
+                if self._checkpoint_path:
+                    phase_path = self._checkpoint_path / f"phase_{phase.value}_draft.json"
+                    expert_out_dir = self._checkpoint_path / "experts"
+                    print("[Experts] 已提交到后台进程生成（不阻断游戏推进）…")
+                    await self._spawn_expert_process(phase_path, expert_out_dir)
+            else:
+                print("[Experts] 生成领域专家点评…")
+                anthropologist, headhunter, psychologist = await asyncio.gather(
+                    self.expert_commentator.comment_on_phase(
+                        "anthropologist", str(phase), phase_speeches, phase_cards
+                    ),
+                    self.expert_commentator.comment_on_phase(
+                        "headhunter", str(phase), phase_speeches, phase_cards
+                    ),
+                    self.expert_commentator.comment_on_phase(
+                        "psychologist", str(phase), phase_speeches, phase_cards
+                    ),
+                )
 
-            phase_record.expert_commentary = {
-                "anthropologist": anthropologist,
-                "headhunter": headhunter,
-                "psychologist": psychologist,
-            }
+                phase_record.expert_commentary = {
+                    "anthropologist": anthropologist,
+                    "headhunter": headhunter,
+                    "psychologist": psychologist,
+                }
+                if self._checkpoint_path:
+                    (self._checkpoint_path / f"phase_{phase.value}_draft.json").write_text(
+                        json.dumps(self._phase_to_dict(phase_record), ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
 
         # Update context summary for next phase
         self.state.context_summary = self.facilitator.compress_context(
@@ -321,6 +421,24 @@ class GameEngine:
         )
 
         return self._phase_to_dict(phase_record)
+
+    async def _spawn_expert_process(self, phase_json: Path, output_dir: Path) -> None:
+        env = os.environ.copy()
+        env["PYTHONPATH"] = env.get("PYTHONPATH", ".")
+        output_dir.mkdir(parents=True, exist_ok=True)
+        await asyncio.create_subprocess_exec(
+            sys.executable,
+            "scripts/run_expert_commentary.py",
+            "--provider",
+            "multi",
+            "--phase-json",
+            str(phase_json),
+            "--output-dir",
+            str(output_dir),
+            env=env,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
 
     def _run_round(
         self,
@@ -340,13 +458,6 @@ class GameEngine:
         Returns:
             RoundRecord with all round information
         """
-        # Get speeches from previous rounds in THIS phase
-        # (for context within current phase)
-        phase_speech_count = len([
-            r for r in self.state.all_speeches
-            # This is a simplification - in full implementation we'd track phase boundaries
-        ])
-
         # For Phase 2+, also get compressed context from previous phases
         context_summary = self.state.context_summary if round_number > 1 else ""
 
@@ -362,14 +473,6 @@ class GameEngine:
         # Build player profile string
         persona = agent.persona
         player_profile = f"{persona.name} {self._get_age_number(persona.age_group)}岁 {persona.country} {persona.occupation}"
-
-        # Determine card type for this round
-        card_type_map = {
-            Phase.BUILDING_HYBRID_FUTURES: "设定卡",
-            Phase.FORGING_PATHWAYS: "事件卡",
-            Phase.TRANSCENDING_DISRUPTIONS: "身份卡",
-            Phase.WRAPPING_UP: "无",
-        }
 
         drawn_card = phase_cards[0]["card"] if phase_cards else None
         card_type = phase_cards[0]["type"] if phase_cards else "无"

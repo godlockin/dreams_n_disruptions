@@ -1,7 +1,6 @@
 """Persona Repository for SQLite storage."""
 import sqlite3
 import json
-import random
 from typing import Optional, Dict, Any
 from .persona import Persona
 from .ai_provider.base import AIProvider
@@ -422,6 +421,16 @@ class PersonaRepository:
         row = cursor.fetchone()
         return self._row_to_persona(row) if row else None
 
+    def get_by_ids(self, persona_ids: list[int]) -> list[Persona]:
+        if not persona_ids:
+            return []
+        personas: list[Persona] = []
+        for persona_id in persona_ids:
+            persona = self.get_by_id(persona_id)
+            if persona:
+                personas.append(persona)
+        return personas
+
     def get_all(self) -> list[Persona]:
         """Get all personas."""
         if self.conn is None:
@@ -723,8 +732,6 @@ class PersonaRepository:
         # Step 2: Fill remaining from main personas table
         remaining = count - len(result)
         if remaining > 0:
-            # Exclude already selected custom personas
-            exclude_ids = [p.id for p in result]
             main_personas = self.draw(count=remaining, ensure_diversity=True, filters=filters)
             result.extend(main_personas)
 

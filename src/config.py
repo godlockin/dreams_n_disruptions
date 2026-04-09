@@ -33,7 +33,9 @@ class CardsConfig(BaseModel):
 
 class AIConfig(BaseModel):
     """AI provider configuration."""
-    provider: Literal["vertexai", "anthropic", "mock"] = Field(default="vertexai")
+    provider: Literal["vertexai", "anthropic", "openrouter", "zhipu", "multi", "mock"] = Field(
+        default="vertexai"
+    )
     model: str = Field(default="gemini-3.0-flash")
     fallback_model: str = Field(default="gemini-2.5-flash")
     project_id: str = Field(default="")
@@ -54,6 +56,48 @@ class AIConfig(BaseModel):
     # Anthropic-specific configuration
     anthropic_api_key: str = Field(default="", description="Anthropic API key (defaults to ANTHROPIC_API_KEY env var)")
     anthropic_model: str = Field(default="claude-sonnet-4-20250514", description="Anthropic model name")
+    # OpenRouter-specific configuration
+    openrouter_api_key: str = Field(
+        default="",
+        description="OpenRouter API key (defaults to OPENROUTER_API_KEY env var)",
+    )
+    openrouter_model: str = Field(
+        default="openai/gpt-4o-mini",
+        description="OpenRouter model name, e.g. openai/gpt-4o-mini",
+    )
+    openrouter_base_url: str = Field(
+        default="https://openrouter.ai/api/v1",
+        description="OpenRouter API base URL",
+    )
+    openrouter_app_url: str = Field(
+        default="",
+        description="Optional: HTTP-Referer header value for OpenRouter",
+    )
+    openrouter_app_name: str = Field(
+        default="",
+        description="Optional: X-Title header value for OpenRouter",
+    )
+    openrouter_reasoning_enabled: bool = Field(
+        default=False,
+        description="If True, send reasoning.enabled=true in request body (OpenRouter-specific)",
+    )
+    # Zhipu (GLM)-specific configuration
+    zhipu_api_key: str = Field(
+        default="",
+        description="Zhipu API key (defaults to ZHIPU_API_KEY env var)",
+    )
+    zhipu_model: str = Field(
+        default="glm-4-plus",
+        description="Zhipu model name, e.g. glm-4-plus",
+    )
+    zhipu_base_url: str = Field(
+        default="https://open.bigmodel.cn/api/paas/v4",
+        description="Zhipu BigModel API base URL",
+    )
+    zhipu_thinking_enabled: bool = Field(
+        default=False,
+        description="If True, send thinking.type=enabled in request body (Zhipu-specific)",
+    )
 
 
 class AnthropicConfig(BaseModel):
@@ -92,11 +136,28 @@ class Config(BaseModel):
     model_config = {"protected_namespaces": ()}
 
 
+def _load_dotenv(dotenv_path: Path) -> None:
+    if not dotenv_path.exists():
+        return
+
+    for raw_line in dotenv_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
 def load_config(config_path: str = "config.yaml") -> Config:
     """Load configuration from YAML file."""
     path = Path(config_path)
     if not path.exists():
         raise ConfigValidationError(f"Config file not found: {config_path}")
+
+    _load_dotenv(path.parent / ".env")
 
     with open(path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
@@ -107,16 +168,17 @@ def load_config(config_path: str = "config.yaml") -> Config:
     return Config(**data)
 
 
-def validate_environment(config: Config) -> list[str]:
+def validate_environment(config: Config, provider_override: str | None = None) -> list[str]:
     """
     Validate runtime environment.
 
     Returns a list of error messages. Empty list means all checks passed.
     """
     errors = []
+    provider = provider_override or config.ai.provider
 
     # Check based on provider
-    if config.ai.provider == "vertexai":
+    if provider == "vertexai":
         # GCP project ID
         if not config.ai.project_id:
             errors.append("Missing GCP_PROJECT_ID (set in config or GCP_PROJECT_ID env var)")
@@ -126,16 +188,36 @@ def validate_environment(config: Config) -> list[str]:
         if creds_path and not Path(creds_path).exists():
             errors.append(f"Service account key not found: {creds_path}")
         elif not creds_path:
-            # Try default path
             default_key = Path("gcp-auth.json")
             if not default_key.exists():
-                errors.append("Set GOOGLE_APPLICATION_CREDENTIALS or place gcp-auth.json in project root")
+                try:
+                    import google.auth  # type: ignore
 
-    elif config.ai.provider == "anthropic":
+                    google.auth.default()
+                except Exception:
+                    errors.append(
+                        "No Google credentials found. "
+                        "Set GOOGLE_APPLICATION_CREDENTIALS, place gcp-auth.json in project root, "
+                        "or run `gcloud auth application-default login`."
+                    )
+
+    elif provider == "anthropic":
         # Anthropic API key
         api_key = config.ai.anthropic_api_key or os.environ.get("ANTHROPIC_API_KEY")
         if not api_key:
             errors.append("Missing ANTHROPIC_API_KEY (set in config.yaml or ANTHROPIC_API_KEY env var)")
+    elif provider == "openrouter":
+        api_key = config.ai.openrouter_api_key or os.environ.get("OPENROUTER_API_KEY")
+        if not api_key:
+            errors.append(
+                "Missing OPENROUTER_API_KEY (set in config.yaml or OPENROUTER_API_KEY env var)"
+            )
+    elif provider == "zhipu":
+        api_key = config.ai.zhipu_api_key or os.environ.get("ZHIPU_API_KEY")
+        if not api_key:
+            errors.append("Missing ZHIPU_API_KEY (set in config.yaml or ZHIPU_API_KEY env var)")
+    elif provider == "multi":
+        pass
 
     # Cards database
     cards_path = Path(config.cards.database)

@@ -142,7 +142,6 @@ class AnthropicProvider(AIProvider):
 
         for attempt in range(self.max_retries):
             try:
-                from anthropic import APIError
 
                 client = self.client  # type: ignore
                 message = client.messages.create(

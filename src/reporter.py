@@ -3,10 +3,6 @@ import json
 import re
 from pathlib import Path
 from datetime import datetime
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from .game_engine import Phase
 
 
 def clean_text(text: str) -> str:
@@ -179,7 +175,7 @@ class Reporter:
                         speech = round_data.get("speech", "")
 
                         # Player header with profile
-                        lines.append(f"---")
+                        lines.append("---")
                         lines.append(f"**{player_name}** ({player_profile})")
                         if drawn_card:
                             lines.append(f"\n*抽取{card_type}: {drawn_card.get('title', '')}*")

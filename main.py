@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """CLI entry point for Dreams & Disruptions simulator."""
 import argparse
+import random
 import sys
 from pathlib import Path
 
@@ -9,9 +10,7 @@ from src.card import Deck
 from src.persona_repository import PersonaRepository
 from src.game_engine import GameEngine
 from src.reporter import Reporter
-from src.ai_provider.vertex_ai import VertexAIProvider
-from src.ai_provider.mock_ai import MockAIProvider
-from src.ai_provider.anthropic_api import AnthropicProvider
+from src.ai_provider import create_multi_task_providers, create_provider
 
 
 async def generate_topic(ai_provider, base_topic: str = None) -> str:
@@ -93,7 +92,7 @@ async def main():
     parser.add_argument(
         "--provider",
         type=str,
-        choices=["vertexai", "anthropic", "mock"],
+        choices=["vertexai", "anthropic", "openrouter", "zhipu", "multi", "mock"],
         default=None,
         help="AI provider to use (default: vertexai or from config.yaml)",
     )
@@ -104,10 +103,23 @@ async def main():
         help="Number of personas to draw (default: 8)",
     )
     parser.add_argument(
+        "--persona-ids",
+        type=int,
+        nargs="+",
+        metavar="ID",
+        help="Use fixed persona IDs from personas.db (overrides --personas and filters)",
+    )
+    parser.add_argument(
         "--output",
         type=str,
         default="./output",
         help="Output directory (default: ./output)",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Random seed for deterministic card draws (and other random operations)",
     )
     parser.add_argument(
         "--topic",
@@ -124,6 +136,11 @@ async def main():
         "--enable-expert-commentary",
         action="store_true",
         help="Enable expert commentary from anthropologist, headhunter, and psychologist perspectives",
+    )
+    parser.add_argument(
+        "--expert-commentary-async",
+        action="store_true",
+        help="Generate expert commentary in background processes (non-blocking)",
     )
     parser.add_argument(
         "--more",
@@ -184,9 +201,17 @@ async def main():
     print("Loading config...")
     config = load_config(args.config)
 
+    # Determine AI provider early (needed for name resolution and environment validation)
+    # --provider CLI arg takes precedence, then --mock-ai, then config.yaml
+    provider = args.provider
+    if provider is None and args.mock_ai:
+        provider = "mock"
+    if provider is None:
+        provider = config.ai.provider
+
     # Validate environment
     print("Validating environment...")
-    errors = validate_environment(config)
+    errors = validate_environment(config, provider_override=provider)
     if errors:
         print("Environment validation failed:")
         for error in errors:
@@ -201,6 +226,9 @@ async def main():
         sys.exit(1)
     deck = Deck.from_json(config.cards.database)
 
+    if args.seed is not None:
+        random.seed(args.seed)
+
     # Load personas
     print(f"Loading personas from {config.personas.database}...")
     if not Path(config.personas.database).exists():
@@ -208,118 +236,107 @@ async def main():
         print("Run with --init-personas first to generate personas.")
         sys.exit(1)
 
-    # Determine AI provider early (needed for name resolution)
-    # --provider CLI arg takes precedence, then --mock-ai, then config.yaml
-    provider = args.provider
-    if provider is None and args.mock_ai:
-        provider = "mock"
-    if provider is None:
-        provider = config.ai.provider
-
-    # Create AI provider
-    if provider == "mock":
-        print("Using Mock AI provider")
-        ai_provider = MockAIProvider()
-    elif provider == "anthropic":
-        print(f"Using Anthropic provider (model: {config.ai.anthropic_model})")
-        ai_provider = AnthropicProvider(
-            api_key=config.ai.anthropic_api_key or None,  # None means use env var
-            model=config.ai.anthropic_model,
-            max_tokens=config.ai.max_tokens,
-            temperature=config.ai.temperature,
-            max_retries=config.ai.max_retries,
-            initial_retry_delay=config.ai.initial_retry_delay,
-            max_retry_delay=config.ai.max_retry_delay,
-            retry_exponential_base=config.ai.retry_exponential_base,
-            request_timeout=config.ai.request_timeout,
-        )
-    else:  # vertexai
-        print(f"Using Vertex AI provider (model: {config.ai.model})")
-        ai_provider = VertexAIProvider(
-            project_id=config.ai.project_id,
-            model=config.ai.model,
-            fallback_model=config.ai.fallback_model,
-            location=config.ai.location,
-            max_retries=config.ai.max_retries,
-            credentials_path=config.ai.credentials_path or None,
-        )
+    multi_providers = None
+    if provider == "multi":
+        multi_providers = create_multi_task_providers(config.ai)
+        if not multi_providers:
+            print(
+                "Environment validation failed:\n"
+                "  - Multi provider is enabled but not configured. "
+                "Set DND_MULTI_MODEL_ENABLED=true and DND_TASK_* env vars."
+            )
+            sys.exit(1)
+        print("Using AI provider: multi (multi-task multi-model)")
+        ai_provider = multi_providers.player
+    else:
+        print(f"Using AI provider: {provider}")
+        ai_provider = create_provider(config.ai, provider_override=provider)
 
     with PersonaRepository(config.personas.database, ai_provider=ai_provider) as repo:
         total = repo.count()
         custom_total = repo.count_custom()
         print(f"Found {total} personas in main table, {custom_total} in custom_personas table")
 
-        if total + custom_total < args.personas:
-            print(f"Error: Not enough personas. Need {args.personas}, have {total + custom_total}")
-            sys.exit(1)
-
-        # Build filters from CLI arguments
-        filters = {}
-        if args.more:
-            filters["occupation_contains"] = args.more
-            print(f"Filter: Prefer occupations containing: {', '.join(args.more)}")
-        if args.fewer:
-            filters["occupation_exclude"] = args.fewer
-            print(f"Filter: Exclude occupations containing: {', '.join(args.fewer)}")
-        if args.age_group:
-            filters["age_group"] = args.age_group
-            print(f"Filter: Age groups: {', '.join(args.age_group)}")
-        if args.education:
-            filters["education"] = args.education
-            print(f"Filter: Education levels: {', '.join(args.education)}")
-        if args.gender:
-            filters["gender"] = args.gender
-            print(f"Filter: Gender: {', '.join(args.gender)}")
-        if args.country_exclude:
-            filters["country_exclude"] = args.country_exclude
-            print(f"Filter: Exclude countries: {', '.join(args.country_exclude)}")
-
-        # Draw personas with optional custom summons
-        if args.custom:
-            print(f"\nSummoning custom personas: {', '.join(args.custom)}")
-            # Resolve names with AI before summoning
-            resolved_names = []
-            for name in args.custom:
-                # Try local alias first
-                resolved = repo.resolve_name_with_alias(name)
-                if resolved != name:
-                    print(f"  [Alias] {name} → {resolved}")
-                    resolved_names.append(resolved)
-                else:
-                    # No alias found, use original name for search
-                    # AI resolution is only for ambiguous nicknames, not full names
-                    resolved_names.append(name)
-
-            personas = repo.draw_with_custom(
-                count=args.personas,
-                custom_names=resolved_names,
-                filters=filters if filters else None
-            )
-        else:
-            # Draw diverse personas with optional filters
-            if filters:
-                print(f"Applying filters: {filters}")
-            personas = repo.draw(count=args.personas, ensure_diversity=True, filters=filters if filters else None)
-
-        if len(personas) < args.personas:
-            print(f"Warning: Only found {len(personas)} personas matching filters (needed {args.personas})")
-            if len(personas) == 0:
-                print("Error: No personas match the specified filters. Try relaxing constraints.")
+        if args.persona_ids:
+            personas = repo.get_by_ids(args.persona_ids)
+            missing = [pid for pid in args.persona_ids if not any(p.id == pid for p in personas)]
+            if missing:
+                print(f"Error: Personas not found for IDs: {missing}")
                 sys.exit(1)
+        else:
+            if total + custom_total < args.personas:
+                print(f"Error: Not enough personas. Need {args.personas}, have {total + custom_total}")
+                sys.exit(1)
+
+            # Build filters from CLI arguments
+            filters = {}
+            if args.more:
+                filters["occupation_contains"] = args.more
+                print(f"Filter: Prefer occupations containing: {', '.join(args.more)}")
+            if args.fewer:
+                filters["occupation_exclude"] = args.fewer
+                print(f"Filter: Exclude occupations containing: {', '.join(args.fewer)}")
+            if args.age_group:
+                filters["age_group"] = args.age_group
+                print(f"Filter: Age groups: {', '.join(args.age_group)}")
+            if args.education:
+                filters["education"] = args.education
+                print(f"Filter: Education levels: {', '.join(args.education)}")
+            if args.gender:
+                filters["gender"] = args.gender
+                print(f"Filter: Gender: {', '.join(args.gender)}")
+            if args.country_exclude:
+                filters["country_exclude"] = args.country_exclude
+                print(f"Filter: Exclude countries: {', '.join(args.country_exclude)}")
+
+            # Draw personas with optional custom summons
+            if args.custom:
+                print(f"\nSummoning custom personas: {', '.join(args.custom)}")
+                resolved_names = []
+                for name in args.custom:
+                    resolved = repo.resolve_name_with_alias(name)
+                    if resolved != name:
+                        print(f"  [Alias] {name} → {resolved}")
+                        resolved_names.append(resolved)
+                    else:
+                        resolved_names.append(name)
+
+                personas = repo.draw_with_custom(
+                    count=args.personas,
+                    custom_names=resolved_names,
+                    filters=filters if filters else None,
+                )
+            else:
+                if filters:
+                    print(f"Applying filters: {filters}")
+                personas = repo.draw(
+                    count=args.personas,
+                    ensure_diversity=True,
+                    filters=filters if filters else None,
+                )
+
+            if len(personas) < args.personas:
+                print(f"Warning: Only found {len(personas)} personas matching filters (needed {args.personas})")
+                if len(personas) == 0:
+                    print("Error: No personas match the specified filters. Try relaxing constraints.")
+                    sys.exit(1)
 
         print(f"\nSelected {len(personas)} diverse personas")
 
     # Generate or use topic
-    if args.skip_topic_generation:
-        topic = config.game.topic
-        print(f"Using topic from config: {topic}")
-    elif args.topic:
+    if args.topic:
         topic = args.topic
         print(f"Using custom topic: {topic}")
+    elif args.skip_topic_generation:
+        topic = config.game.topic
+        print(f"Using topic from config: {topic}")
     else:
         print("\nGenerating unique discussion topic with AI...")
-        topic = await generate_topic(ai_provider, config.game.topic)
+        topic_provider = multi_providers.topic if multi_providers else ai_provider
+        topic = await generate_topic(topic_provider, config.game.topic)
         print(f"Generated topic: {topic}\n")
+
+    reporter = Reporter(args.output)
 
     # Run game
     print("=" * 50)
@@ -332,12 +349,16 @@ async def main():
         ai_provider=ai_provider,
         topic=topic,
         enable_expert_commentary=args.enable_expert_commentary,
+        ai_provider_player=multi_providers.player if multi_providers else None,
+        ai_provider_facilitator=multi_providers.facilitator if multi_providers else None,
+        ai_provider_facilitator_final=multi_providers.facilitator_final if multi_providers else None,
+        ai_provider_expert=multi_providers.expert if multi_providers else None,
+        expert_commentary_async=args.expert_commentary_async,
     )
-    result = await engine.run()
+    result = await engine.run(checkpoint_dir=args.output)
 
     # Generate output
     print("\nGenerating reports...")
-    reporter = Reporter(args.output)
     output_files = reporter.generate(result, format="both")
 
     print("\nOutput files:")

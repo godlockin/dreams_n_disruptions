@@ -1,6 +1,7 @@
 """Tests for AI Provider module."""
-import pytest
 from src.ai_provider.mock_ai import MockAIProvider
+from src.ai_provider import create_provider
+from src.config import AIConfig
 
 
 def test_mock_provider_basic():
@@ -51,3 +52,9 @@ def test_mock_provider_override():
 
     assert provider.generate("s", "normal message") == "default"
     assert provider.generate("s", "special keyword") == "special response"
+
+
+def test_create_provider_mock():
+    ai = AIConfig(provider="mock")
+    provider = create_provider(ai)
+    assert isinstance(provider, MockAIProvider)

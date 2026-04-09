@@ -1,9 +1,9 @@
 """Vertex AI Gemini Provider implementation with connection pooling."""
+import concurrent.futures
 import os
 import random
 import time
 from typing import Optional
-from contextlib import contextmanager
 
 from google.api_core.exceptions import (
     ResourceExhausted,
@@ -12,7 +12,6 @@ from google.api_core.exceptions import (
     InternalServerError,
     GatewayTimeout,
 )
-from google.api_core import retry as retries
 from vertexai.generative_models import GenerativeModel, GenerationConfig
 import vertexai
 from google.oauth2 import service_account
@@ -176,13 +175,16 @@ class VertexAIProvider(AIProvider):
 
         for attempt in range(self.max_retries):
             try:
-                response = self.model.generate_content(
-                    [self._build_prompt(system_prompt, user_message)],
-                    generation_config=GenerationConfig(
-                        max_output_tokens=max_tokens,
-                        temperature=temperature,
-                    ),
-                )
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+                    future = executor.submit(
+                        self.model.generate_content,
+                        [self._build_prompt(system_prompt, user_message)],
+                        generation_config=GenerationConfig(
+                            max_output_tokens=max_tokens,
+                            temperature=temperature,
+                        ),
+                    )
+                    response = future.result(timeout=self.request_timeout)
                 if not response.text:
                     raise RuntimeError("Empty response from API")
                 return response.text.strip()
@@ -208,7 +210,7 @@ class VertexAIProvider(AIProvider):
                       f"Retrying in {delay:.1f}s (server_errors={server_errors})")
                 time.sleep(delay)
 
-            except DeadlineExceeded as e:
+            except (DeadlineExceeded, concurrent.futures.TimeoutError) as e:
                 server_errors += 1
                 last_error = e
                 if attempt == self.max_retries - 1:

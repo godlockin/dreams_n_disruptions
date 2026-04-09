@@ -9,11 +9,10 @@ from src.card import Deck
 from src.persona_repository import PersonaRepository
 from src.game_engine import GameEngine
 from src.reporter import Reporter
-from src.ai_provider.vertex_ai import VertexAIProvider
-from src.ai_provider.mock_ai import MockAIProvider
+from src.ai_provider import create_provider
 
 
-def main():
+async def main():
     """Main entry point."""
     parser = argparse.ArgumentParser(
         description="Dreams & Disruptions Simulator"
@@ -28,6 +27,13 @@ def main():
         "--mock-ai",
         action="store_true",
         help="Use Mock AI provider for testing",
+    )
+    parser.add_argument(
+        "--provider",
+        type=str,
+        choices=["vertexai", "anthropic", "openrouter", "zhipu", "mock"],
+        default=None,
+        help="AI provider to use (default: vertexai or from config.yaml)",
     )
     parser.add_argument(
         "--personas",
@@ -48,9 +54,15 @@ def main():
     print("Loading config...")
     config = load_config(args.config)
 
+    provider = args.provider
+    if provider is None and args.mock_ai:
+        provider = "mock"
+    if provider is None:
+        provider = config.ai.provider
+
     # Validate environment
     print("Validating environment...")
-    errors = validate_environment(config)
+    errors = validate_environment(config, provider_override=provider)
     if errors:
         print("Environment validation failed:")
         for error in errors:
@@ -85,26 +97,16 @@ def main():
         print(f"Selected {len(personas)} diverse personas")
 
     # Create AI provider
-    if args.mock_ai:
-        print("Using Mock AI provider")
-        ai_provider = MockAIProvider()
-    else:
-        print(f"Using Vertex AI provider (model: {config.ai.model})")
-        ai_provider = VertexAIProvider(
-            project_id=config.ai.project_id,
-            model=config.ai.model,
-            fallback_model=config.ai.fallback_model,
-            location=config.ai.location,
-            max_retries=config.ai.max_retries,
-        )
+    print(f"Using AI provider: {provider}")
+    ai_provider = create_provider(config.ai, provider_override=provider)
 
     # Run game
     print("\n" + "=" * 50)
     print("Starting Dreams & Disruptions Simulation")
     print("=" * 50 + "\n")
 
-    engine = GameEngine(personas, deck, ai_provider)
-    result = engine.run()
+    engine = GameEngine(personas, deck, ai_provider, topic=config.game.topic)
+    result = await engine.run()
 
     # Generate output
     print("\nGenerating reports...")
@@ -120,4 +122,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import asyncio
+
+    sys.exit(asyncio.run(main()))

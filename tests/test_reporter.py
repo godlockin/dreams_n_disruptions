@@ -1,5 +1,4 @@
 """Tests for reporter module."""
-import pytest
 import tempfile
 import json
 from pathlib import Path
@@ -18,6 +17,7 @@ def create_mock_result() -> dict:
                     "id": 1,
                     "name": "张伟",
                     "country": "中国",
+                    "gender": "男",
                     "age_group": "26-35 岁",
                     "occupation": "科技/工程师",
                     "economic_status": "中产阶级",
@@ -28,51 +28,79 @@ def create_mock_result() -> dict:
                 }
             ],
         },
-        "rounds": [
+        "phases": [
             {
-                "phase": "Building Hybrid Futures",
-                "cards_drawn": {
-                    "scenario_archetype": {
-                        "title": "Test Scenario",
-                        "description": "A test scenario",
+                "phase": "情景设置阶段",
+                "phase_name": "情景设置阶段",
+                "cards_drawn": [
+                    {"type": "未来设定卡", "card": {"title": "Test Scenario", "description": "A test scenario"}},
+                    {"type": "时间卡", "card": {"title": "Near Future", "description": "5-10 years"}},
+                ],
+                "rounds": [
+                    {
+                        "round_number": 1,
+                        "player": {"name": "张伟", "profile": "张伟 30岁 中国 科技/工程师"},
+                        "drawn_card": None,
+                        "card_type": "设定卡",
+                        "speech": "我认为 AI 会带来很大的变化...",
                     },
-                    "time_horizon": {
-                        "title": "Near Future",
-                        "description": "5-10 years",
+                    {
+                        "round_number": 2,
+                        "player": {"name": "玩家2", "profile": "玩家2 30岁 美国 科技/工程师"},
+                        "drawn_card": None,
+                        "card_type": "设定卡",
+                        "speech": "我同意，特别是对我们这个行业...",
                     },
-                },
-                "speeches": [
-                    "我认为 AI 会带来很大的变化...",
-                    "我同意，特别是对我们这个行业...",
                 ],
                 "facilitator_summary": "玩家们普遍认为 AI 将带来重大变革",
             },
             {
-                "phase": "Forging Pathways",
-                "cards_drawn": {
-                    "leader_movement": {
-                        "title": "Test Leader",
-                        "description": "A test leader",
+                "phase": "事件响应阶段",
+                "phase_name": "事件响应阶段",
+                "cards_drawn": [
+                    {"player": 1, "type": "事件卡", "card": {"title": "Driver 1", "description": "Description 1"}},
+                ],
+                "rounds": [
+                    {
+                        "round_number": 1,
+                        "player": {"name": "张伟", "profile": "张伟 30岁 中国 科技/工程师"},
+                        "drawn_card": {"title": "Driver 1"},
+                        "card_type": "事件卡",
+                        "speech": "这个事件让我想到了...",
                     }
-                },
-                "speeches": ["这个领导者让我想到了..."],
+                ],
                 "facilitator_summary": "领导者的影响被广泛讨论",
             },
             {
-                "phase": "Transcending Disruptions",
-                "cards_drawn": {
-                    "planetary_disruptor": {
-                        "title": "Test Disruptor",
-                        "description": "A test disruptor",
+                "phase": "身份响应阶段",
+                "phase_name": "身份响应阶段",
+                "cards_drawn": [
+                    {"player": 1, "type": "身份卡", "card": {"title": "Test Leader", "description": "A test leader"}},
+                ],
+                "rounds": [
+                    {
+                        "round_number": 1,
+                        "player": {"name": "张伟", "profile": "张伟 30岁 中国 科技/工程师"},
+                        "drawn_card": {"title": "Test Leader"},
+                        "card_type": "身份卡",
+                        "speech": "面对这个身份设定，我会...",
                     }
-                },
-                "speeches": ["面对这个颠覆，我会..."],
+                ],
                 "facilitator_summary": "玩家们探讨了应对策略",
             },
             {
-                "phase": "Wrapping Up",
-                "cards_drawn": {},
-                "speeches": ["这次旅程让我明白了..."],
+                "phase": "总结阶段",
+                "phase_name": "总结阶段",
+                "cards_drawn": [],
+                "rounds": [
+                    {
+                        "round_number": 1,
+                        "player": {"name": "张伟", "profile": "张伟 30岁 中国 科技/工程师"},
+                        "drawn_card": None,
+                        "card_type": "无",
+                        "speech": "这次旅程让我明白了...",
+                    }
+                ],
                 "facilitator_summary": "主持人进行了最终总结",
             },
         ],
@@ -91,7 +119,7 @@ def test_reporter_creates_directory():
     """Reporter should create output directory if not exists."""
     with tempfile.TemporaryDirectory() as tmpdir:
         output_path = Path(tmpdir) / "new_dir"
-        reporter = Reporter(str(output_path))
+        Reporter(str(output_path))
         assert output_path.exists()
 
 
@@ -113,7 +141,7 @@ def test_reporter_generate_json():
         assert "metadata" in data
         assert "generated_at" in data["metadata"]
         assert data["intro"]["topic"] == "AI 对未来工作的影响"
-        assert len(data["rounds"]) == 4
+        assert len(data["phases"]) == 4
 
 
 def test_reporter_generate_markdown():
@@ -131,12 +159,12 @@ def test_reporter_generate_markdown():
         with open(files["markdown"], "r", encoding="utf-8") as f:
             content = f.read()
 
-        assert "# Dreams & Disruptions 模拟报告" in content
-        assert "## 游戏信息" in content
-        assert "## 参与玩家档案" in content
+        assert "# Dreams & Disruptions" in content
+        assert "## 模拟情景报告" in content
+        assert "参与玩家档案" in content
         assert "张伟" in content
-        assert "## 游戏流程" in content
-        assert "Building Hybrid Futures" in content
+        assert "游戏流程" in content
+        assert "情景设置阶段" in content
 
 
 def test_reporter_generate_both():
@@ -163,11 +191,11 @@ def test_reporter_markdown_structure():
             content = f.read()
 
         # Check all sections exist
-        assert "## 最终总结" in content
+        assert "最终总结" in content
         assert "综合四个阶段" in content
 
         # Check all 4 phases are present
-        assert "Building Hybrid Futures" in content
-        assert "Forging Pathways" in content
-        assert "Transcending Disruptions" in content
-        assert "Wrapping Up" in content
+        assert "情景设置阶段" in content
+        assert "事件响应阶段" in content
+        assert "身份响应阶段" in content
+        assert "总结阶段" in content

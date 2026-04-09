@@ -1,7 +1,4 @@
 """Tests for card module."""
-import pytest
-import tempfile
-from pathlib import Path
 
 from src.card import Card, CardType, Deck
 

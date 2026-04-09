@@ -24,6 +24,7 @@ def test_persona_to_summary():
     """Persona should generate summary string."""
     persona = Persona(
         id=1, name="张三", country="中国", age_group="26-35 岁",
+        gender="男",
         occupation="科技/工程师", economic_status="中产阶级",
         political_leaning="中立/无党派", tech_attitude="积极拥抱"
     )
@@ -37,6 +38,7 @@ def test_persona_to_system_prompt():
     """Persona should generate system prompt."""
     persona = Persona(
         id=1, name="张三", country="中国", age_group="26-35 岁",
+        gender="男",
         occupation="科技/工程师", economic_status="中产阶级",
         political_leaning="中立/无党派", tech_attitude="积极拥抱",
         background_story="一个普通的工程师", core_values="1) 创新 2) 诚信 3) 合作"
@@ -59,6 +61,7 @@ def test_repository_save_and_draw():
                 persona = Persona(
                     id=i, name=f"Person{i}", country="中国" if i % 2 == 0 else "美国",
                     age_group="26-35 岁", occupation="科技/工程师",
+                    gender="男",
                     economic_status="中产阶级", political_leaning="中立/无党派",
                     tech_attitude="积极拥抱"
                 )
@@ -89,6 +92,7 @@ def test_repository_save_many():
                 Persona(
                     id=i, name=f"Person{i}", country="中国",
                     age_group="26-35 岁", occupation="科技/工程师",
+                    gender="男",
                     economic_status="中产阶级", political_leaning="中立/无党派",
                     tech_attitude="积极拥抱"
                 )
@@ -103,7 +107,11 @@ def test_repository_save_many():
 @pytest.mark.asyncio
 async def test_factory_enrich_persona():
     """Factory should enrich persona with AI."""
-    provider = MockAIProvider('{"background_story": "test story", "core_values": "1) test", "hidden_assumptions": ["assume"]}')
+    provider = MockAIProvider("default")
+    provider.add_response_override(
+        "请为以下角色生成深度背景内容",
+        '{"background_story": "test story", "core_values": "1) test", "hidden_assumptions": ["assume"]}',
+    )
     factory = PersonaFactory(provider)
 
     persona = factory.generate_random(1)

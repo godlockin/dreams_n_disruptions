@@ -10,8 +10,7 @@ from src.config import load_config
 from src.persona_repository import PersonaRepository
 from src.persona_factory import PersonaFactory
 from src.persona import Persona
-from src.ai_provider.vertex_ai import VertexAIProvider
-from src.ai_provider.mock_ai import MockAIProvider
+from src.ai_provider import create_provider
 
 
 # Default concurrency limit for API calls
@@ -51,6 +50,7 @@ async def generate_personas(
     count: int = 100,
     db_path: str = "./data/personas.db",
     use_mock: bool = False,
+    provider: str | None = None,
     max_concurrent: int = DEFAULT_MAX_CONCURRENT_REQUESTS,
     batch_size: int = 10,
 ):
@@ -69,19 +69,10 @@ async def generate_personas(
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
     # Create AI provider
-    if use_mock:
-        print("Using Mock AI provider for testing...")
-        ai_provider = MockAIProvider()
-    else:
-        config = load_config()
-        print(f"Using Vertex AI provider (model: {config.ai.model})...")
-        ai_provider = VertexAIProvider(
-            project_id=config.ai.project_id,
-            model=config.ai.model,
-            fallback_model=config.ai.fallback_model,
-            location=config.ai.location,
-            max_retries=config.ai.max_retries,
-        )
+    config = load_config()
+    provider_name = provider or ("mock" if use_mock else config.ai.provider)
+    print(f"Using AI provider: {provider_name}...")
+    ai_provider = create_provider(config.ai, provider_override=provider_name)
 
     factory = PersonaFactory(ai_provider)
 
@@ -158,6 +149,13 @@ def main():
         help="Use Mock AI provider for testing",
     )
     parser.add_argument(
+        "--provider",
+        type=str,
+        choices=["vertexai", "anthropic", "openrouter", "zhipu", "mock"],
+        default=None,
+        help="AI provider to use (default: from config.yaml, or mock if --mock is set)",
+    )
+    parser.add_argument(
         "--concurrent",
         type=int,
         default=DEFAULT_MAX_CONCURRENT_REQUESTS,
@@ -177,6 +175,7 @@ def main():
         count=args.count,
         db_path=args.output,
         use_mock=args.mock,
+        provider=args.provider,
         max_concurrent=args.concurrent,
         batch_size=args.batch_size,
     ))

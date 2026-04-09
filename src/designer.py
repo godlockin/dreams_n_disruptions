@@ -314,15 +314,15 @@ class ReportDesigner:
             lines.append(self._h3("🎯 专家点评"))
             lines.append("")
             if expert_commentary.get("anthropologist"):
-                lines.append(f"**人类学家**:")
+                lines.append("**人类学家**:")
                 lines.append(f"> {expert_commentary['anthropologist']}")
                 lines.append("")
             if expert_commentary.get("headhunter"):
-                lines.append(f"**猎头顾问**:")
+                lines.append("**猎头顾问**:")
                 lines.append(f"> {expert_commentary['headhunter']}")
                 lines.append("")
             if expert_commentary.get("psychologist"):
-                lines.append(f"**心理学家**:")
+                lines.append("**心理学家**:")
                 lines.append(f"> {expert_commentary['psychologist']}")
                 lines.append("")
 

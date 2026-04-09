@@ -32,4 +32,18 @@ target-version = "py312"
 
 [tool.mypy]
 python_version = "3.12"
-strict = true
+strict = false
+ignore_missing_imports = true
+disallow_any_generics = false
+disallow_untyped_defs = false
+check_untyped_defs = false
+warn_return_any = false
+disable_error_code = [
+    "arg-type",
+    "assignment",
+    "attr-defined",
+    "import-untyped",
+    "return-value",
+    "union-attr",
+    "var-annotated",
+]

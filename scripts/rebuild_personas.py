@@ -11,7 +11,7 @@ from src.config import load_config
 from src.persona_repository import PersonaRepository
 from src.persona_factory import PersonaFactory
 from src.persona import Persona
-from src.ai_provider.vertex_ai import VertexAIProvider
+from src.ai_provider import create_provider
 
 
 # Default concurrency limit for API calls
@@ -51,6 +51,7 @@ async def rebuild_personas(
     count: int = 100,
     db_path: str = "./data/personas.db",
     backup: bool = True,
+    provider: str | None = None,
     max_concurrent: int = DEFAULT_MAX_CONCURRENT_REQUESTS,
     batch_size: int = 10,
 ):
@@ -78,22 +79,12 @@ async def rebuild_personas(
         print(f"已备份旧数据库到：{backup_path}")
 
     # 创建 AI Provider
-    print(f"初始化 Vertex AI Provider (model: {config.ai.model})...")
-    print(f"  连接池大小：{config.ai.connection_pool_size}")
+    provider_name = provider or config.ai.provider
+    print(f"初始化 AI Provider: {provider_name} ...")
+    if provider_name == "vertexai":
+        print(f"  连接池大小：{config.ai.connection_pool_size}")
     print(f"  最大并发请求：{max_concurrent}")
-    ai_provider = VertexAIProvider(
-        project_id=config.ai.project_id,
-        model=config.ai.model,
-        fallback_model=config.ai.fallback_model,
-        location=config.ai.location,
-        max_retries=config.ai.max_retries,
-        initial_retry_delay=config.ai.initial_retry_delay,
-        max_retry_delay=config.ai.max_retry_delay,
-        retry_exponential_base=config.ai.retry_exponential_base,
-        request_timeout=config.ai.request_timeout,
-        connection_pool_size=config.ai.connection_pool_size,
-        connection_pool_timeout=config.ai.connection_pool_timeout,
-    )
+    ai_provider = create_provider(config.ai, provider_override=provider_name)
 
     factory = PersonaFactory(ai_provider)
 
@@ -208,6 +199,13 @@ def main():
         default=10,
         help="每生成 N 个保存一次数据库 (default: 10)",
     )
+    parser.add_argument(
+        "--provider",
+        type=str,
+        choices=["vertexai", "anthropic", "openrouter", "zhipu", "mock"],
+        default=None,
+        help="AI provider to use (default: from config.yaml)",
+    )
 
     args = parser.parse_args()
 
@@ -215,6 +213,7 @@ def main():
         count=args.count,
         db_path=args.output,
         backup=not args.no_backup,
+        provider=args.provider,
         max_concurrent=args.concurrent,
         batch_size=args.batch_size,
     ))

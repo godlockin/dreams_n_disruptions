@@ -5,7 +5,6 @@ if TYPE_CHECKING:
     from .persona import Persona
     from .ai_provider.base import AIProvider
     from .game_engine import Phase
-    from .card import Card
 
 
 class PlayerAgent:

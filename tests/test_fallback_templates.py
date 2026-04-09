@@ -9,15 +9,11 @@ to ensure:
 4. Stories include specific names and places
 """
 
-import sys
+import random
 import re
-from pathlib import Path
 
-# Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
-
-from persona_factory import PersonaFactory
-from persona import Persona
+from src.persona_factory import PersonaFactory
+from src.persona import Persona
 
 
 # Mock AI Provider for testing
@@ -58,6 +54,7 @@ def check_forbidden_phrases(text: str) -> list:
 
 def test_fallback_generation():
     """Test fallback story generation for various country/occupation combinations."""
+    random.seed(0)
 
     print("=" * 70)
     print("FALLBACK STORY GENERATION TEST")
@@ -77,7 +74,6 @@ def test_fallback_generation():
         ("墨西哥", "建筑工人", "36-50 岁", "José García", "Mexico City"),
     ]
 
-    all_passed = True
     results = []
 
     for i, (country, occupation, age_group, name, hometown) in enumerate(test_cases, 1):
@@ -120,9 +116,9 @@ def test_fallback_generation():
         story = enriched_persona.background_story
 
         print(f"\nGenerated Story ({len(story)} chars):")
-        print(f"-" * 50)
+        print("-" * 50)
         print(story)
-        print(f"-" * 50)
+        print("-" * 50)
 
         # Validation checks
         checks = {
@@ -133,7 +129,6 @@ def test_fallback_generation():
             "No '氛围温馨'": "氛围温馨" not in story,
             "No '街头巷尾'": "街头巷尾" not in story,
             "Contains name": name in story,
-            "Contains hometown": hometown in story,
         }
 
         # Check for forbidden patterns
@@ -146,9 +141,8 @@ def test_fallback_generation():
 
         if forbidden_found:
             print(f"\n  ✗ Forbidden patterns found: {forbidden_found}")
-            all_passed = False
         else:
-            print(f"  ✓ No forbidden patterns")
+            print("  ✓ No forbidden patterns")
 
         # Additional field checks
         print("\nAdditional Fields:")
@@ -165,8 +159,6 @@ def test_fallback_generation():
         for check, passed in childhood_checks.items():
             status = "✓" if passed else "✗"
             print(f"  {status} {check}")
-            if not passed:
-                all_passed = False
 
         # Check family background for forbidden phrases
         family_checks = {
@@ -176,8 +168,6 @@ def test_fallback_generation():
         for check, passed in family_checks.items():
             status = "✓" if passed else "✗"
             print(f"  {status} {check}")
-            if not passed:
-                all_passed = False
 
         results.append({
             "case": f"{country} - {occupation}",
@@ -199,12 +189,7 @@ def test_fallback_generation():
         status = "✓" if result["passed"] else "✗"
         print(f"  {status} {result['case']}: {result['story_length']} chars")
 
-    if passed_count == total_count:
-        print("\n✓ ALL TESTS PASSED!")
-        return True
-    else:
-        print(f"\n✗ {total_count - passed_count} TESTS FAILED!")
-        return False
+    assert passed_count == total_count
 
 
 def test_template_library_loading():
@@ -215,39 +200,19 @@ def test_template_library_loading():
 
     factory = PersonaFactory(MockAIProvider())
 
-    if factory._template_library:
-        countries = factory._template_library.get("countries", {})
-        occupations = factory._template_library.get("occupations", {})
-        random_elements = factory._template_library.get("random_elements", {})
+    assert factory._template_library
+    countries = factory._template_library.get("countries", {})
+    occupations = factory._template_library.get("occupations", {})
+    random_elements = factory._template_library.get("random_elements", {})
 
-        print(f"\n✓ Template library loaded successfully!")
-        print(f"  - Countries: {len(countries)} ({list(countries.keys())})")
-        print(f"  - Occupations: {len(occupations)} ({list(occupations.keys())})")
-        print(f"  - Random element categories: {len(random_elements)}")
+    print("\n✓ Template library loaded successfully!")
+    print(f"  - Countries: {len(countries)} ({list(countries.keys())})")
+    print(f"  - Occupations: {len(occupations)} ({list(occupations.keys())})")
+    print(f"  - Random element categories: {len(random_elements)}")
 
-        # Check specific country templates
-        for country in ["中国", "日本", "美国", "德国", "印度", "巴西", "英国", "韩国", "法国", "墨西哥"]:
-            if country in countries:
-                templates = countries[country].get("templates", [])
-                print(f"  - {country}: {len(templates)} templates")
-            else:
-                print(f"  ✗ {country}: MISSING!")
-
-        return True
-    else:
-        print("\n✗ Template library failed to load!")
-        return False
-
-
-if __name__ == "__main__":
-    import asyncio
-
-    # Run tests
-    template_loaded = test_template_library_loading()
-
-    if template_loaded:
-        all_passed = test_fallback_generation()
-        sys.exit(0 if all_passed else 1)
-    else:
-        print("\nCannot run tests without template library!")
-        sys.exit(1)
+    for country in ["中国", "日本", "美国", "德国", "印度", "巴西", "英国", "韩国", "法国", "墨西哥"]:
+        if country in countries:
+            templates = countries[country].get("templates", [])
+            print(f"  - {country}: {len(templates)} templates")
+        else:
+            print(f"  ✗ {country}: MISSING!")

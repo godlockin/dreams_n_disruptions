@@ -28,7 +28,8 @@ service-account-key.json
 
 # Data & Output (保持 output 和 db 文件不提交)
 output/
-# data/personas.db
+data/*.db
+!data/personas.db
 data/cards.db
 *.sqlite3
 

@@ -8,7 +8,8 @@
 - **多元化人** - 从 110+ 预设人设中抽取，支持 14 种职业、6 个年龄段、多国别
 - **名人召唤** - 支持召唤历史人物和名人参与讨论（如马云、特朗普、秦始皇等）
 - **别名匹配** - 支持昵称搜索（如 `川普` → `Trump`，`佛祖` → `释迦牟尼`）
-- **多 AI 提供商** - 支持 Vertex AI (Gemini)、Anthropic Claude、Mock AI
+- **多 AI 提供商** - 支持 Vertex AI (Gemini)、Anthropic Claude、OpenRouter、智谱（Zhipu）、Mock AI
+- **多任务多模型** - 同时配置多个 Provider 与多档位模型，按任务阶段分配模型组，并支持组内降级/投票；支持专家点评后台生成不阻断主流程
 
 ## 快速开始
 
@@ -27,6 +28,8 @@ source .venv/bin/activate
 
 ### 配置 AI
 
+项目会自动加载项目根目录的 `.env`（如果存在），推荐从 `.env.example` 复制一份再填入 key。
+
 #### Vertex AI (Gemini) - 默认
 
 ```bash
@@ -35,10 +38,28 @@ export GCP_PROJECT_ID=your-project-id
 export GOOGLE_APPLICATION_CREDENTIALS=$(pwd)/gcp-auth.json
 ```
 
+也可以使用 ADC（Application Default Credentials）：
+
+```bash
+gcloud auth application-default login
+```
+
 #### Anthropic Claude
 
 ```bash
 export ANTHROPIC_API_KEY=your-api-key
+```
+
+#### OpenRouter
+
+```bash
+export OPENROUTER_API_KEY=your-openrouter-api-key
+```
+
+#### 智谱（Zhipu）
+
+```bash
+export ZHIPU_API_KEY=your-zhipu-api-key
 ```
 
 ### 初始化人设数据库
@@ -56,6 +77,8 @@ python scripts/generate_personas.py --count 200
 python scripts/generate_personas.py --provider mock      # Mock AI (测试)
 python scripts/generate_personas.py --provider vertexai  # Vertex AI
 python scripts/generate_personas.py --provider anthropic # Anthropic
+python scripts/generate_personas.py --provider openrouter # OpenRouter
+python scripts/generate_personas.py --provider zhipu      # 智谱
 ```
 
 ### 添加自定义名人
@@ -79,6 +102,17 @@ python scripts/simulate_persona.py --name "张三" --country "中国" --occupati
 python scripts/simulate_persona.py --name "秦始皇" --custom
 ```
 
+如果你要一次性确保一批名人都在库里（不存在则自动生成并写入 `custom_personas`），用：
+
+```bash
+PYTHONPATH=. python scripts/ensure_custom_personas.py \
+  --provider zhipu \
+  --db ./data/personas.db \
+  --save-to-custom \
+  --create-missing \
+  --names 马云 埃隆·马斯克 史蒂夫·乔布斯
+```
+
 交互式审核流程：
 1. AI 生成名人档案
 2. 显示完整信息供审核
@@ -95,12 +129,18 @@ python main.py
 python main.py --provider mock      # Mock AI (测试用)
 python main.py --provider vertexai  # Vertex AI (默认)
 python main.py --provider anthropic # Anthropic Claude
+python main.py --provider openrouter # OpenRouter
+python main.py --provider zhipu      # 智谱
+python main.py --provider multi      # 多任务多模型
 
 # 召唤名人参与
 python main.py --custom 马云 特朗普 秦始皇
 
 # 指定议题
 python main.py --topic "AI 会取代人类工作吗？"
+
+# 固定人设 ID（用于可复现实验/对比）
+python main.py --persona-ids 119 107 72 61 --seed 20260408
 
 # 筛选人设
 python main.py --personas 10 \
@@ -114,11 +154,15 @@ python main.py --personas 10 \
 
 | 参数 | 说明 | 默认值 |
 |------|------|--------|
-| `--provider` | AI 提供商 (`vertexai`/`anthropic`/`mock`) | config.yaml |
+| `--provider` | AI 提供商 (`vertexai`/`anthropic`/`openrouter`/`zhipu`/`multi`/`mock`) | config.yaml |
 | `--personas` | 参与人设数量 | 8 |
+| `--persona-ids` | 固定人设 ID 列表（覆盖 `--personas` 与筛选条件） | - |
 | `--custom` | 召唤特定名人（支持别名） | - |
 | `--topic` | 自定义议题 | AI 生成 |
 | `--skip-topic-generation` | 使用 config.yaml 中的议题 | - |
+| `--seed` | 随机种子（用于卡牌抽取可复现） | - |
+| `--enable-expert-commentary` | 启用领域专家点评 | - |
+| `--expert-commentary-async` | 专家点评后台进程生成（不阻断主流程） | - |
 | `--age-group` | 筛选年龄段 | - |
 | `--education` | 筛选教育水平 | - |
 | `--gender` | 筛选性别 | - |
@@ -144,6 +188,9 @@ python main.py --personas 10 \
 
 - `output/game_YYYYMMDD_HHMMSS.md` - Markdown 格式完整报告
 - `output/game_YYYYMMDD_HHMMSS.json` - JSON 结构化数据
+- `output/progress.json` - 运行中进度（每完成一个 Phase 会写入）
+- `output/phase_<n>_draft.json` - 每个 Phase 的草稿（运行中实时落盘）
+- `output/experts/*.md|*.json` - 专家点评后台生成结果（启用 `--expert-commentary-async` 时）
 
 ## 项目结构
 
@@ -157,6 +204,9 @@ python main.py --personas 10 \
 │   │   ├── base.py
 │   │   ├── vertex_ai.py
 │   │   ├── anthropic_api.py
+│   │   ├── openrouter_api.py
+│   │   ├── zhipu_api.py
+│   │   ├── composite.py
 │   │   └── mock_ai.py
 │   ├── card.py             # 卡牌系统
 │   ├── config.py           # 配置加载
@@ -202,4 +252,26 @@ python main.py --provider vertexai \
 ```bash
 python main.py --custom 马云 马斯克 巴菲特 坎普拉德 \
   --topic "AI 时代，企业家的价值何在？"
+```
+
+### 多模型 8 企业家（推荐）
+```bash
+uv run python main.py --provider multi \
+  --enable-expert-commentary --expert-commentary-async \
+  --seed 20260408 \
+  --custom 马云 埃隆·马斯克 史蒂夫·乔布斯 杰夫·贝佐斯 沃伦·巴菲特 比尔·盖茨 张一鸣 黄峥 \
+  --personas 8 \
+  --topic "AI可以代替绝大部分人类的工作了，普通人还需要存在吗？" \
+  --output ./output/multi_entrepreneurs
+```
+
+### 多模型 8 帝王（推荐）
+```bash
+uv run python main.py --provider multi \
+  --enable-expert-commentary --expert-commentary-async \
+  --seed 20260408 \
+  --custom 秦始皇 汉武帝 唐太宗 成吉思汗 奥古斯都 拿破仑 伊丽莎白一世 彼得大帝 \
+  --personas 8 \
+  --topic "AI可以代替绝大部分人类的工作了，普通人还需要存在吗？" \
+  --output ./output/multi_emperors
 ```

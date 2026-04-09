@@ -8,8 +8,7 @@ from src.config import load_config
 from src.persona_repository import PersonaRepository
 from src.persona_factory import PersonaFactory
 from src.persona import Persona
-from src.ai_provider.vertex_ai import VertexAIProvider
-from src.ai_provider.mock_ai import MockAIProvider
+from src.ai_provider import create_provider
 
 
 async def generate_missing_personas(
@@ -17,6 +16,7 @@ async def generate_missing_personas(
     end_id: int,
     db_path: str = "./data/personas.db",
     use_mock: bool = False,
+    provider: str | None = None,
     max_concurrent: int = 5,
 ):
     """Generate personas with specific IDs and save to database.
@@ -32,19 +32,10 @@ async def generate_missing_personas(
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
     # Create AI provider
-    if use_mock:
-        print("Using Mock AI provider for testing...")
-        ai_provider = MockAIProvider()
-    else:
-        config = load_config()
-        print(f"Using Vertex AI provider (model: {config.ai.model})...")
-        ai_provider = VertexAIProvider(
-            project_id=config.ai.project_id,
-            model=config.ai.model,
-            fallback_model=config.ai.fallback_model,
-            location=config.ai.location,
-            max_retries=config.ai.max_retries,
-        )
+    config = load_config()
+    provider_name = provider or ("mock" if use_mock else config.ai.provider)
+    print(f"Using AI provider: {provider_name}...")
+    ai_provider = create_provider(config.ai, provider_override=provider_name)
 
     factory = PersonaFactory(ai_provider)
 
@@ -132,6 +123,13 @@ def main():
         help="Use Mock AI provider for testing",
     )
     parser.add_argument(
+        "--provider",
+        type=str,
+        choices=["vertexai", "anthropic", "openrouter", "zhipu", "mock"],
+        default=None,
+        help="AI provider to use (default: from config.yaml, or mock if --mock is set)",
+    )
+    parser.add_argument(
         "--concurrent",
         type=int,
         default=5,
@@ -146,6 +144,7 @@ def main():
         end_id=args.end_id,
         db_path=args.output,
         use_mock=args.mock,
+        provider=args.provider,
         max_concurrent=args.concurrent,
     ))
 

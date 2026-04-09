@@ -32,7 +32,7 @@
 import random
 import yaml
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, List, Any, Optional
+from typing import TYPE_CHECKING, Dict, Any, Optional
 
 if TYPE_CHECKING:
     from .ai_provider.base import AIProvider
@@ -866,7 +866,6 @@ class PersonaFactory:
         occ_achievement = random.choice(occ_achievements) if occ_achievements else ""
         occ_detail = random.choice(occ_details) if occ_details else ""
 
-        # Build the story by replacing placeholders
         replacements = {
             "{year}": str(year),
             "{season}": season,
@@ -876,6 +875,7 @@ class PersonaFactory:
             "{district}": street,
             "{landmark}": landmark,
             "{local_landmark}": landmark,
+            "{housing}": housing,
             "{housing_type}": housing,
             "{father_name}": father_name,
             "{mother_name}": mother_name,
@@ -888,106 +888,78 @@ class PersonaFactory:
             "{country}": country,
             "{sensory_detail}": sensory,
             "{childhood_memory}": childhood,
-            "{childhood_scene}": f"{year}年{season}天，{name}在{hometown}的{street}开始了 TA 的人生旅程",
             "{childhood_event}": childhood,
+            "{childhood_scene}": f"{year}年{season}天，{name}在{hometown}的{street}开始了 TA 的人生旅程",
             "{father_quote}": father_quote,
             "{milestone_detail}": milestone,
-            "{achievement_detail}": occ_achievement if occ_achievement else f"在{occupation}行业取得了不错的成绩，获得同事和领导的认可",
-            "{occ_phrase}": occ_phrase if occ_phrase else f"{name}在{occupation}岗位上默默耕耘，用专业和责任心对待每一项任务",
-            "{occ_detail}": occ_detail if occ_detail else f"每天处理与{occupation}相关的工作，积累了宝贵的实践经验",
+            "{achievement_detail}": occ_achievement
+            if occ_achievement
+            else f"在{occupation}行业取得了不错的成绩，获得同事和领导的认可",
+            "{occ_phrase}": occ_phrase
+            if occ_phrase
+            else f"{name}在{occupation}岗位上默默耕耘，用专业和责任心对待每一项任务",
+            "{occ_detail}": occ_detail
+            if occ_detail
+            else f"每天处理与{occupation}相关的工作，积累了宝贵的实践经验",
             "{description_opening}": f"{name}的故事始于{hometown}，{year}年的那个{season}天，命运的门轻轻开启",
             "{family_background}": f"父亲{father_name}是{father_job}，母亲{mother_name}是{mother_job}，他们用勤劳的双手撑起了这个家",
             "{occupation_reason}": f"因为对{occupation}的热爱和兴趣，{name}选择了这条道路并一直坚持至今",
             "{memory_detail}": f"收到{education}录取通知书的那天，{name}站在{landmark}前，心中充满了对未来的憧憬",
             "{birth_context}": f"{hometown}正迎来新的发展机遇，整个城市充满了活力与希望",
-            "{house_description}": f"一栋温馨的家，虽然不大却充满了欢声笑语",
+            "{house_description}": "一栋温馨的家，虽然不大却充满了欢声笑语",
             "{birth_detail}": f"{name}出生在{hometown}的一个{housing}家庭，是家中的{random.choice(['老大', '老二', '独子', '独女'])}",
             "{parents_description}": f"{father_name}和{mother_name}用他们朴实的方式养育着{name}，言传身教着做人的道理",
             "{reflection}": f"回首过去，{name}对选择在{occupation}行业无怨无悔，这条路虽然不易但充满意义",
             "{scene_description}": f"年少的{name}常在{landmark}附近徘徊，憧憬着未来的模样",
             "{current_detail}": f"如今{name}已是{occupation}行业的资深人士，{work_experience}年的历练让 TA 更加成熟稳重",
             "{current_status}": random.choice(["生活平静而充实", "工作家庭两不误", "在行业中稳步发展", "过着平凡而幸福的生活"]),
-            "{current_life}": f"现在{name}居住在{hometown}，{random.choice(['每天朝九晚五', "周末陪家人散步", "享受着工作带来的成就感"])})",
+            "{current_life}": f"现在{name}居住在{hometown}，{random.choice(['每天朝九晚五', '周末陪家人散步', '享受着工作带来的成就感'])}",
             "{occupation_detail}": f"作为{occupation}，{name}每天都在为{random.choice(['客户提供专业服务', '社会创造价值', '实现自我价值'])}而努力",
             "{milestone}": milestone,
             "{local_sound}": local_sound,
-            # Additional placeholders that may appear in templates
+        }
+
+        fallback_replacements = {
             "{state}": country,
-            "{birth_context}": f"{year}年那个{season}天，{name}伴随着哭声来到了这个世界",
-            "{house_description}": f"一栋普通的{housing}",
             "{siblings}": random.choice(["3", "2", "一个", "两个"]),
             "{family_value}": random.choice(["诚实守信", "勤劳节俭", "与人为善", "积极向上"]),
-            "{current_status}": random.choice(["生活平静而充实", "工作家庭两不误", "在行业中稳步发展", "过着平凡而幸福的生活"]),
-            "{birth_detail}": f"{name}出生在一个{housing}家庭，是家中的{random.choice(['老大', '老二', '独子', '独女'])}",
-            "{parents_description}": f"{father_name}和{mother_name}用他们的方式养育了{name}",
-            "{reflection}": f"回首过去，{name}对选择在{occupation}行业无怨无悔",
-            "{description_opening}": f"{year}年的{hometown}，{name}的故事从这里开始",
-            "{scene_description}": f"清晨的{landmark}，总是能看到{name}小时候玩耍的身影",
             "{childhood_description}": f"充满{random.choice(['欢笑', '温暖', '快乐', '回忆'])}的童年",
             "{childhood_element}": random.choice(["邻里互助", "家庭和睦", "朋友相伴", "师生情谊"]),
             "{father_work_detail}": f"在{father_job}岗位上一干就是几十年",
             "{current_reflection}": f"如今{name}已是{occupation}行业的资深人士",
             "{opening_scene}": f"每天清晨，{name}从{street}的家中出发开始新的一天",
-            "{family_background}": f"{father_name}是{father_job}，{mother_name}是{mother_job}",
-            "{current_life}": f"现在{name}居住在{hometown}，过着{random.choice(['平静', '忙碌', '充实', '简单'])}的生活",
             "{milestone_memory}": milestone,
             "{life_lesson}": random.choice(["做人要诚实", "努力才有收获", "家最重要", "健康是福"]),
             "{value}": random.choice(["诚信", "勤奋", "孝顺", "善良"]),
-            "{occupation_reason}": f"因为{random.choice(['热爱', '兴趣', '家庭影响', '社会需求'])}选择了{occupation}",
             "{father_company}": f"{random.choice(['大型', '知名', '本地', '外资'])}{random.choice(['科技', '制造', '服务', '贸易'])}公司",
             "{mother_occupation}": mother_job,
-            "{father_description}": f"工作认真负责，深受同事尊敬",
-            "{mother_description}": f"温柔贤惠，把家里打理得井井有条",
+            "{father_description}": "工作认真负责，深受同事尊敬",
+            "{mother_description}": "温柔贤惠，把家里打理得井井有条",
             "{school_location}": f"{hometown}的{random.choice(['重点', '普通', '知名'])}{random.choice(['小学', '中学', '大学'])}",
             "{school_memory}": random.choice(["成绩名列前茅", "参加社团活动", "结交了一生的朋友", "遇到了影响一生的老师"]),
             "{commitment_detail}": f"决心在{occupation}领域深耕细作",
             "{reflection_on_change}": f"{landmark}的变化见证了{hometown}的发展",
             "{description_scene}": f"年少的{name}常在{landmark}附近徘徊，憧憬着未来",
             "{mother_quote}": random.choice(["好好学习", "做人要厚道", "家和万事兴", "平安是福"]),
-            # Additional fallback placeholders for any remaining templates
-            "{memory_detail}": f"{milestone}的那一刻",
             "{father_workplace}": f"{father_job}工作场所",
             "{mother_workplace}": f"{mother_job}工作场所",
             "{childhood_experience}": childhood,
             "{num}": random.choice(["数百", "数十", "众多", "无数"]),
             "{tech_stack}": random.choice(["Python", "Java", "React", "前端框架", "后端系统"]),
-            # Missing placeholders from country templates
             "{local_feature}": random.choice(["古树", "石碑", "喷泉", "小桥", "凉亭"]),
             "{historical_context}": random.choice(["快速发展", "城市更新", "产业转型", "文化复兴"]),
             "{workplace}": f"{father_job}和{mother_job}的工作单位",
             "{description_detail}": f"{housing}里装满了童年的欢声笑语",
             "{object}": random.choice(["一本专业书", "一个工具箱", "一台旧相机", "一支钢笔"]),
-            "{current_detail}": f"在{occupation}行业默默耕耘，用专业和责任心对待每一项任务",
-            "{achievement_detail}": f"因工作表现优异获得{random.choice(['年度优秀员工', '行业表彰', '客户好评'])}",
-            "{milestone_detail}": milestone,
-            "{description_opening}": f"{year}年的{hometown}，{name}的故事从这里开始",
-            "{childhood_memory}": childhood,
-            "{childhood_event}": childhood,
-            "{local_sound}": local_sound,
-            "{local_landmark}": landmark,
-            "{housing}": housing,
-            "{street}": street,
-            "{season}": season,
-            "{year}": str(year),
-            # Additional missing placeholders from international templates
             "{achievement}": f"在{occupation}岗位上是{random.choice(['业务骨干', '资深员工', '值得信赖的专家'])}，{random.choice(['获得过多项荣誉', '深受同事尊敬', '积累了丰富的经验'])}",
-            # Deep story elements for richer fallback content
             "{happiest_memory}": f"{milestone}的那一刻，{father_name}和{mother_name}都为 TA 感到骄傲",
             "{saddest_memory}": f"{random.choice(['最疼爱 TA 的祖母去世', '因为工作错过了父亲的寿宴', '一次重要的项目失败'])}，让{name}陷入了自我怀疑",
             "{turning_point_memory}": f"{education}毕业那年，{name}面临多个选择，最终决定进入{occupation}行业，这个选择改变了整个人生轨迹",
             "{unfulfilled_dream}": f"一直想开一家自己的{occupation}工作室，但因为资金和经验原因迟迟未能实现",
-            "{school_location}": f"{hometown}的{random.choice(['第一', '重点', '知名'])}{random.choice(['小学', '中学', '大学'])}",
-            "{school_memory}": random.choice(["成绩名列前茅", "参加了辩论社", "是校队成员", "遇到了影响一生的老师"]),
-            "{father_company}": f"{random.choice(['当地', '知名', '大型'])}{random.choice(['公司', '工厂', '机构'])}",
-            "{mother_workplace}": f"{mother_job}工作场所",
-            "{childhood_scene}": f"{year}年{season}天，{name}在{hometown}的{street}开始了 TA 的人生旅程",
-            "{sensory_detail}": sensory,
-            "{father_description}": f"工作认真负责，深受同事尊敬",
-            "{mother_description}": f"温柔贤惠，把家里打理得井井有条",
-            "{childhood_event}": childhood,
-            "{reflection}": f"回首过去，{name}对选择在{occupation}行业无怨无悔，这条路虽然不易但充满意义",
-            "{current_status}": random.choice(["生活平静而充实", "工作家庭两不误", "在行业中稳步发展", "过着平凡而幸福的生活"]),
         }
+
+        for key, value in fallback_replacements.items():
+            replacements.setdefault(key, value)
 
         story = base_template
         for key, value in replacements.items():
@@ -1324,19 +1296,6 @@ class PersonaFactory:
             "20 年以上": ["专家", "权威"],
         }
 
-        # 经验水平到职级的映射（考虑职业差异）
-        is_white_collar = occupation in ["科技/工程师", "教育/研究人员", "医疗/社会服务者",
-                                          "商业/金融从业者", "政府/军事人员", "律师"]
-
-        level_to_titles = {
-            "初级": ["初级员工"] if is_white_collar else ["普通员工"],
-            "中级": ["中级员工", "高级员工"],
-            "高级": ["高级员工", "主管"],
-            "资深": ["主管", "经理", "高级经理"],
-            "专家": ["高级经理", "总监", "专家"],
-            "权威": ["总监", "副总裁", "C-level", "高级专家"],
-        }
-
         # 生成工作年限
         work_exp_options = experience_map.get(age_group, ["3-5 年"])
         work_experience = random.choice(work_exp_options)
@@ -1653,7 +1612,6 @@ class PersonaFactory:
             "市场营销": ["中产阶级", "高收入"],
             "客服": ["中低收入", "中产阶级"],
             "培训师": ["中产阶级", "高收入"],
-            "酒店前台": ["中低收入", "中产阶级"],
             "健身教练": ["中产阶级", "高收入"],
             "验光师": ["中产阶级", "高收入"],
             "理疗师": ["中产阶级", "高收入"],
@@ -1819,28 +1777,6 @@ class PersonaFactory:
             "运动员", "消防员", "建筑工人", "矿工", "伐木工", "搬运工",
             "警察", "军人", "救生员", "工厂流水线工人", "农民",
             "船员", "外卖员", "快递员",
-        ]
-
-        # 需要年轻体能的职业 - 仅适合 18-50 岁
-        YOUTH_ONLY_OCCUPATIONS = [
-            "运动员", "救生员",
-        ]
-
-        # 65 岁以上适合的职业（轻体力/脑力/退休状态）
-        SENIOR_FRIENDLY_OCCUPATIONS = [
-            "退休", "顾问", "教师", "培训师", "图书管理员", "博物馆讲解员",
-            "神职人员", "僧侣", "办公室文员", "客服", "前台", "艺术家",
-            "音乐家", "作家", "咨询", "幼教", "家教", "护工", "理疗师",
-            "验光师", "药剂师", "会计", "人力资源", "市场营销",
-        ]
-
-        # 18-25 岁适合的职业
-        YOUNG_ADULT_OCCUPATIONS = [
-            "学生", "餐厅服务员", "零售店员", "酒店前台", "电影院服务员",
-            "游乐场工作人员", "咖啡师", "调酒师", "帮厨", "办公室文员",
-            "客服", "销售", "健身教练", "演员", "音乐家", "艺术家",
-            "软件工程师", "建筑工程师", "机械工程师", "电气工程师",
-            "护士", "教师", "幼教", "会计", "人力资源", "市场营销",
         ]
 
         if age_group == "65 岁以上":
@@ -2391,7 +2327,7 @@ class PersonaFactory:
 
             # Set default values for other fields not covered by fallback
             if not persona.parents_status:
-                persona.parents_status = f"父母健在，已退休在家安享晚年。"
+                persona.parents_status = "父母健在，已退休在家安享晚年。"
             if not persona.secret_quirks:
                 persona.secret_quirks = f"喜欢收藏与{persona.occupation}相关的小物件。"
             if not persona.potential_archetype:

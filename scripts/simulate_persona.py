@@ -29,9 +29,7 @@ from src.config import load_config
 from src.persona_repository import PersonaRepository
 from src.persona_factory import PersonaFactory
 from src.persona import Persona
-from src.ai_provider.vertex_ai import VertexAIProvider
-from src.ai_provider.mock_ai import MockAIProvider
-from src.ai_provider.anthropic_api import AnthropicProvider
+from src.ai_provider import create_provider
 
 
 async def check_if_celebrity_and_get_info(
@@ -474,9 +472,9 @@ async def main():
     parser.add_argument(
         "--provider",
         type=str,
-        choices=["vertexai", "anthropic", "mock"],
-        default="vertexai",
-        help="AI provider to use (default: vertexai)",
+        choices=["vertexai", "anthropic", "openrouter", "zhipu", "mock"],
+        default=None,
+        help="AI provider to use (default: from config.yaml)",
     )
     parser.add_argument(
         "--db",
@@ -525,28 +523,9 @@ async def main():
     # Load config and create AI provider
     print("Loading config...")
     config = load_config()
-
-    if args.provider == "mock":
-        print("Using Mock AI provider")
-        ai_provider = MockAIProvider()
-    elif args.provider == "anthropic":
-        print(f"Using Anthropic provider (model: {config.ai.anthropic_model})")
-        ai_provider = AnthropicProvider(
-            api_key=config.ai.anthropic_api_key or None,
-            model=config.ai.anthropic_model,
-            max_tokens=config.ai.max_tokens,
-            temperature=config.ai.temperature,
-            max_retries=config.ai.max_retries,
-        )
-    else:  # vertexai
-        print(f"Using Vertex AI provider (model: {config.ai.model})")
-        ai_provider = VertexAIProvider(
-            project_id=config.ai.project_id,
-            model=config.ai.model,
-            fallback_model=config.ai.fallback_model,
-            location=config.ai.location,
-            max_retries=config.ai.max_retries,
-        )
+    provider_name = args.provider or config.ai.provider
+    print(f"Using AI provider: {provider_name}")
+    ai_provider = create_provider(config.ai, provider_override=provider_name)
 
     # Determine target ID
     target_id = args.start_id

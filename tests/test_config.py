@@ -1,8 +1,6 @@
 """Tests for configuration module."""
 import os
 import pytest
-import tempfile
-from pathlib import Path
 
 from src.config import load_config, Config, ConfigValidationError, validate_environment
 
@@ -52,3 +50,48 @@ def test_validate_environment_missing_project_id():
     finally:
         if old_val:
             os.environ["GCP_PROJECT_ID"] = old_val
+
+
+def test_validate_environment_provider_override_skips_vertex_checks():
+    config = Config(
+        game={"topic": "Test"},
+        cards={"database": "/dev/null"},
+        personas={"database": "/dev/null"},
+        ai={"provider": "vertexai"},
+    )
+    errors = validate_environment(config, provider_override="mock")
+    assert not any("GCP_PROJECT_ID" in e for e in errors)
+
+
+def test_validate_environment_openrouter_missing_key():
+    old_val = os.environ.get("OPENROUTER_API_KEY")
+    os.environ.pop("OPENROUTER_API_KEY", None)
+    try:
+        config = Config(
+            game={"topic": "Test"},
+            cards={"database": "/dev/null"},
+            personas={"database": "/dev/null"},
+            ai={"provider": "openrouter"},
+        )
+        errors = validate_environment(config)
+        assert any("OPENROUTER_API_KEY" in e for e in errors)
+    finally:
+        if old_val is not None:
+            os.environ["OPENROUTER_API_KEY"] = old_val
+
+
+def test_validate_environment_zhipu_missing_key():
+    old_val = os.environ.get("ZHIPU_API_KEY")
+    os.environ.pop("ZHIPU_API_KEY", None)
+    try:
+        config = Config(
+            game={"topic": "Test"},
+            cards={"database": "/dev/null"},
+            personas={"database": "/dev/null"},
+            ai={"provider": "zhipu"},
+        )
+        errors = validate_environment(config)
+        assert any("ZHIPU_API_KEY" in e for e in errors)
+    finally:
+        if old_val is not None:
+            os.environ["ZHIPU_API_KEY"] = old_val

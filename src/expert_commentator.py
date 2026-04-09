@@ -241,3 +241,199 @@ class ExpertCommentator:
             return response.strip()
         except Exception as e:
             return f"[综合分析生成失败：{e}]"
+
+    def build_game_digest(
+        self,
+        result: dict,
+        label: str,
+        max_speech_chars: int = 160,
+        max_summary_chars: int = 500,
+    ) -> str:
+        intro = result.get("intro", {})
+        topic = intro.get("topic", "")
+        personas = intro.get("personas", [])
+        phases = result.get("phases", [])
+
+        lines: list[str] = []
+        lines.append(f"=== {label} ===")
+        if topic:
+            lines.append(f"议题：{topic}")
+
+        if personas:
+            lines.append("玩家：")
+            for p in personas:
+                pid = p.get("id", "")
+                name = p.get("name", "")
+                country = p.get("country", "")
+                gender = p.get("gender", "")
+                age_group = p.get("age_group", "")
+                occupation = p.get("occupation", "")
+                lines.append(f"- {pid} {name} | {country} | {gender} | {age_group} | {occupation}")
+
+        for idx, phase in enumerate(phases, 1):
+            phase_name = phase.get("phase") or phase.get("phase_name") or f"阶段{idx}"
+            lines.append("")
+            lines.append(f"## {phase_name}")
+
+            cards = phase.get("cards_drawn") or []
+            if isinstance(cards, list) and cards:
+                card_titles: list[str] = []
+                for c in cards:
+                    if not isinstance(c, dict):
+                        continue
+                    ctype = c.get("type") or "卡"
+                    card = c.get("card") or {}
+                    title = card.get("title") if isinstance(card, dict) else None
+                    if isinstance(title, str) and title.strip():
+                        card_titles.append(f"{ctype}:{title.strip()}")
+                if card_titles:
+                    lines.append("卡牌：" + "；".join(card_titles[:12]))
+
+            rounds = phase.get("rounds") or []
+            if isinstance(rounds, list) and rounds:
+                for r in rounds:
+                    if not isinstance(r, dict):
+                        continue
+                    player = r.get("player") or {}
+                    player_name = player.get("name") if isinstance(player, dict) else None
+                    speech = r.get("speech") or ""
+                    if not isinstance(speech, str):
+                        speech = str(speech)
+                    speech_preview = speech.replace("\n", " ").strip()[:max_speech_chars]
+                    if isinstance(player_name, str) and player_name.strip():
+                        lines.append(f"- {player_name.strip()}: {speech_preview}")
+
+            facilitator_summary = phase.get("facilitator_summary") or ""
+            if isinstance(facilitator_summary, str) and facilitator_summary.strip():
+                lines.append("主持人小结：" + facilitator_summary.strip()[:max_summary_chars])
+
+        final_summary = result.get("final_summary") or ""
+        if isinstance(final_summary, str) and final_summary.strip():
+            lines.append("")
+            lines.append("## 最终总结")
+            lines.append(final_summary.strip()[:max_summary_chars])
+
+        return "\n".join(lines)
+
+    async def compare_two_results(
+        self,
+        label_a: str,
+        result_a: dict,
+        label_b: str,
+        result_b: dict,
+        topic_override: str | None = None,
+    ) -> dict:
+        topic_a = (result_a.get("intro") or {}).get("topic") or ""
+        topic_b = (result_b.get("intro") or {}).get("topic") or ""
+        topic = topic_override or topic_a or topic_b
+
+        digest_a = self.build_game_digest(result_a, label_a)
+        digest_b = self.build_game_digest(result_b, label_b)
+
+        expert_types = ["anthropologist", "headhunter", "psychologist"]
+        expert_results: dict[str, str] = {}
+
+        for expert_type in expert_types:
+            expert_name = self._get_expert_name(expert_type)
+            system_prompt = self._get_expert_system_prompt(expert_type)
+            user_message = f"""请你以{expert_name}的身份，对比分析两份桌游模拟结果，并给出评价与总结。
+
+对比目标：
+- 识别两份结果在叙事质量、观点多样性、对玩家画像的一致性、可执行性洞察方面的差异
+- 指出各自优势/短板，并给出改进建议
+
+议题：{topic}
+
+结果 A（{label_a}）摘要：
+{digest_a}
+
+结果 B（{label_b}）摘要：
+{digest_b}
+
+请按以下结构输出：
+1) 关键差异（3-5 条）
+2) A 的优势（3 条）& 风险/不足（3 条）
+3) B 的优势（3 条）& 风险/不足（3 条）
+4) 维度打分（每项 1-10 分，并说明理由，给出 A/B 两列）：
+   - 画像一致性
+   - 观点多样性
+   - 叙事连贯性
+   - 洞察可执行性
+   - 表达清晰度
+5) 你倾向选择哪一个作为更好的输出（A 或 B），并用 2-4 句话解释
+6) 下一轮实验建议（2-3 条，具体可操作）
+"""
+            try:
+                response = await self.ai_provider.generate_async(
+                    system_prompt,
+                    user_message,
+                    max_tokens=2048,
+                    temperature=0.5,
+                )
+                expert_results[expert_type] = response.strip()
+            except Exception as e:
+                expert_results[expert_type] = f"[{expert_name}对比分析生成失败：{e}]"
+
+        synthesis_system = (
+            "你是一位跨学科评审主席，负责整合人类学家、猎头顾问、心理学家的对比意见，"
+            "形成一份可直接用于汇报的对比评价与结论。要求：具体、可操作、避免空泛。"
+        )
+        synthesis_user = f"""请整合三位专家的对比意见，输出一份最终对比总结。
+
+议题：{topic}
+结果 A：{label_a}
+结果 B：{label_b}
+
+人类学家观点：
+{expert_results.get("anthropologist","")}
+
+猎头顾问观点：
+{expert_results.get("headhunter","")}
+
+心理学家观点：
+{expert_results.get("psychologist","")}
+
+请输出：
+- 总体结论（1 段）
+- 胜出方（A 或 B）与原因（3-5 条要点）
+- 两边各自最该改的 3 件事（分 A/B）
+- 下一轮对比实验如何做得更公平（3 条）
+"""
+        try:
+            synthesis = await self.ai_provider.generate_async(
+                synthesis_system, synthesis_user, max_tokens=2048, temperature=0.4
+            )
+            synthesis_text = synthesis.strip()
+        except Exception as e:
+            synthesis_text = f"[综合对比总结生成失败：{e}]"
+
+        return {
+            "topic": topic,
+            "label_a": label_a,
+            "label_b": label_b,
+            "experts": {
+                "anthropologist": expert_results.get("anthropologist", ""),
+                "headhunter": expert_results.get("headhunter", ""),
+                "psychologist": expert_results.get("psychologist", ""),
+            },
+            "synthesis": synthesis_text,
+        }
+
+    def format_comparison_markdown(self, comparison: dict) -> str:
+        topic = comparison.get("topic", "")
+        label_a = comparison.get("label_a", "A")
+        label_b = comparison.get("label_b", "B")
+        experts = comparison.get("experts", {})
+        synthesis = comparison.get("synthesis", "")
+
+        parts: list[str] = []
+        parts.append("# 对比分析报告")
+        if topic:
+            parts.append(f"\n## 议题\n{topic}")
+        parts.append(f"\n## 对比对象\n- A：{label_a}\n- B：{label_b}")
+        parts.append("\n## 领域专家对比意见")
+        parts.append("\n### 人类学家\n" + (experts.get("anthropologist") or ""))
+        parts.append("\n### 资深猎头顾问\n" + (experts.get("headhunter") or ""))
+        parts.append("\n### 心理学家\n" + (experts.get("psychologist") or ""))
+        parts.append("\n## 综合结论\n" + (synthesis or ""))
+        return "\n".join(parts).strip() + "\n"

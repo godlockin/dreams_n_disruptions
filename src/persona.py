@@ -1,5 +1,5 @@
 """Persona data class for Dreams & Disruptions."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass
@@ -178,7 +178,6 @@ class Persona:
 
     def to_dict(self) -> dict:
         """Convert to dictionary."""
-        import json
         return {
             "id": self.id,
             "name": self.name,

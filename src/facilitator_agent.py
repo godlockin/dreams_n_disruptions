@@ -9,13 +9,14 @@ if TYPE_CHECKING:
 class FacilitatorAgent:
     """AI agent that acts as the game facilitator/host."""
 
-    def __init__(self, ai_provider: "AIProvider"):
+    def __init__(self, ai_provider: "AIProvider", ai_provider_final: Optional["AIProvider"] = None):
         """Initialize facilitator agent.
 
         Args:
             ai_provider: AI provider for generating responses
         """
         self.ai_provider = ai_provider
+        self.ai_provider_final = ai_provider_final or ai_provider
         self._context_history: list[str] = []
 
     def summarize_phase(
@@ -47,14 +48,21 @@ class FacilitatorAgent:
 
 请用简洁的语言总结关键观点和有趣的思想碰撞。"""
 
-        response = self.ai_provider.generate(
-            system_prompt=system_prompt,
-            user_message=user_message,
-            max_tokens=2048,
-            temperature=0.7,
-        )
+        try:
+            response = self.ai_provider.generate(
+                system_prompt=system_prompt,
+                user_message=user_message,
+                max_tokens=2048,
+                temperature=0.7,
+            )
+            text = response.strip()
+            if text:
+                return text
+        except Exception:
+            pass
 
-        return response
+        fallback = "\n".join(s.strip() for s in speeches if s and s.strip())
+        return fallback[:400].strip() or "（本阶段总结生成失败）"
 
     def compress_context(
         self,
@@ -99,14 +107,25 @@ class FacilitatorAgent:
 
 压缩后的摘要："""
 
-        response = self.ai_provider.generate(
-            system_prompt=system_prompt,
-            user_message=user_message,
-            max_tokens=300,
-            temperature=0.5,
-        )
+        try:
+            response = self.ai_provider.generate(
+                system_prompt=system_prompt,
+                user_message=user_message,
+                max_tokens=300,
+                temperature=0.5,
+            )
+            text = response.strip()
+            if text:
+                return text
+        except Exception:
+            pass
 
-        return response.strip()
+        compact = phase_content.replace("\n", " ").strip()
+        if previous_summary:
+            combined = f"{previous_summary.strip()} | {compact}"
+        else:
+            combined = compact
+        return combined[:200].strip() or "（上下文压缩失败）"
 
     def _is_complete_sentence(self, text: str) -> bool:
         """Check if text ends with a complete sentence.
@@ -186,7 +205,7 @@ class FacilitatorAgent:
 
         for attempt in range(max_retries):
             try:
-                response = self.ai_provider.generate(
+                response = self.ai_provider_final.generate(
                     system_prompt=system_prompt,
                     user_message=user_message,
                     max_tokens=4096,

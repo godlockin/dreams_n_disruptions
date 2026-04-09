@@ -17,10 +17,10 @@ def test_phase_enum():
 
 def test_phase_str():
     """Phase should have readable string representation."""
-    assert "Building Hybrid Futures" in str(Phase.BUILDING_HYBRID_FUTURES)
-    assert "Forging Pathways" in str(Phase.FORGING_PATHWAYS)
-    assert "Transcending Disruptions" in str(Phase.TRANSCENDING_DISRUPTIONS)
-    assert "Wrapping Up" in str(Phase.WRAPPING_UP)
+    assert str(Phase.BUILDING_HYBRID_FUTURES) == "情景设置阶段"
+    assert str(Phase.FORGING_PATHWAYS) == "事件响应阶段"
+    assert str(Phase.TRANSCENDING_DISRUPTIONS) == "身份响应阶段"
+    assert str(Phase.WRAPPING_UP) == "总结阶段"
 
 
 def test_game_state_initialization():
@@ -28,18 +28,16 @@ def test_game_state_initialization():
     state = GameState(phase=Phase.BUILDING_HYBRID_FUTURES)
 
     assert state.phase == Phase.BUILDING_HYBRID_FUTURES
-    assert state.drawn_cards == {}
-    assert state.current_player_index == 0
-    assert len(state.speeches) == 4  # One list per phase
+    assert state.all_speeches == []
+    assert state.all_cards_drawn == {}
+    assert state.context_summary == ""
 
 
 def test_game_state_speeches_initialized():
     """GameState should initialize speeches dict for all phases."""
     state = GameState(phase=Phase.BUILDING_HYBRID_FUTURES)
 
-    for phase in Phase:
-        assert phase in state.speeches
-        assert isinstance(state.speeches[phase], list)
+    assert state.all_speeches == []
 
 
 def create_mock_personas(count: int = 8) -> list[Persona]:
@@ -49,6 +47,7 @@ def create_mock_personas(count: int = 8) -> list[Persona]:
             id=i,
             name=f"Player{i}",
             country="中国" if i % 2 == 0 else "美国",
+            gender="男" if i % 2 == 0 else "女",
             age_group="26-35 岁",
             occupation="科技/工程师",
             economic_status="中产阶级",
@@ -87,82 +86,92 @@ def test_game_engine_initialization():
     assert engine.facilitator is not None
 
 
-def test_game_engine_run_phase1():
+@pytest.mark.asyncio
+async def test_game_engine_run_phase1():
     """GameEngine should run phase 1 correctly."""
     personas = create_mock_personas(4)
     deck = create_mock_deck()
     provider = MockAIProvider("Test speech response")
 
     engine = GameEngine(personas, deck, provider)
-    result = engine._run_phase(Phase.BUILDING_HYBRID_FUTURES)
+    result = await engine._run_phase(Phase.BUILDING_HYBRID_FUTURES)
 
-    assert result["phase"] == "Building Hybrid Futures"
-    assert "scenario_archetype" in result["cards_drawn"]
-    assert "time_horizon" in result["cards_drawn"]
-    assert "drivers_of_change" in result["cards_drawn"]
-    assert len(result["speeches"]) == 4  # 4 players
+    assert result["phase"] == "情景设置阶段"
+    assert result["phase_name"] == "情景设置阶段"
+    assert isinstance(result["cards_drawn"], list)
+    assert len(result["cards_drawn"]) == 2
+    assert isinstance(result["rounds"], list)
+    assert len(result["rounds"]) == 4
 
 
-def test_game_engine_run_phase2():
+@pytest.mark.asyncio
+async def test_game_engine_run_phase2():
     """GameEngine should run phase 2 correctly."""
     personas = create_mock_personas(4)
     deck = create_mock_deck()
     provider = MockAIProvider("Test speech response")
 
     engine = GameEngine(personas, deck, provider)
-    result = engine._run_phase(Phase.FORGING_PATHWAYS)
+    result = await engine._run_phase(Phase.FORGING_PATHWAYS)
 
-    assert result["phase"] == "Forging Pathways"
-    assert "leader_movement" in result["cards_drawn"]
-    assert len(result["speeches"]) == 4
+    assert result["phase"] == "事件响应阶段"
+    assert result["phase_name"] == "事件响应阶段"
+    assert len(result["cards_drawn"]) == 4
+    assert all(c.get("type") == "事件卡" for c in result["cards_drawn"])
+    assert len(result["rounds"]) == 4
 
 
-def test_game_engine_run_phase3():
+@pytest.mark.asyncio
+async def test_game_engine_run_phase3():
     """GameEngine should run phase 3 correctly."""
     personas = create_mock_personas(4)
     deck = create_mock_deck()
     provider = MockAIProvider("Test speech response")
 
     engine = GameEngine(personas, deck, provider)
-    result = engine._run_phase(Phase.TRANSCENDING_DISRUPTIONS)
+    result = await engine._run_phase(Phase.TRANSCENDING_DISRUPTIONS)
 
-    assert result["phase"] == "Transcending Disruptions"
-    assert "planetary_disruptor" in result["cards_drawn"]
-    assert len(result["speeches"]) == 4
+    assert result["phase"] == "身份响应阶段"
+    assert result["phase_name"] == "身份响应阶段"
+    assert len(result["cards_drawn"]) == 4
+    assert all(c.get("type") == "身份卡" for c in result["cards_drawn"])
+    assert len(result["rounds"]) == 4
 
 
-def test_game_engine_run_phase4():
+@pytest.mark.asyncio
+async def test_game_engine_run_phase4():
     """GameEngine should run phase 4 correctly (no cards)."""
     personas = create_mock_personas(4)
     deck = create_mock_deck()
     provider = MockAIProvider("Test speech response")
 
     engine = GameEngine(personas, deck, provider)
-    result = engine._run_phase(Phase.WRAPPING_UP)
+    result = await engine._run_phase(Phase.WRAPPING_UP)
 
-    assert result["phase"] == "Wrapping Up"
-    assert result["cards_drawn"] == {}
-    assert len(result["speeches"]) == 4
+    assert result["phase"] == "总结阶段"
+    assert result["phase_name"] == "总结阶段"
+    assert result["cards_drawn"] == []
+    assert len(result["rounds"]) == 4
 
 
-def test_game_engine_full_run():
+@pytest.mark.asyncio
+async def test_game_engine_full_run():
     """GameEngine should run complete game flow."""
     personas = create_mock_personas(4)
     deck = create_mock_deck()
     provider = MockAIProvider("Test speech")
 
     engine = GameEngine(personas, deck, provider)
-    result = engine.run()
+    result = await engine.run()
 
     assert "intro" in result
-    assert len(result["rounds"]) == 4  # 4 phases
+    assert len(result["phases"]) == 4
     assert "final_summary" in result
 
     # Check intro
     assert result["intro"]["players_count"] == 4
 
-    # Check rounds
-    assert result["rounds"][0]["phase"] == "Building Hybrid Futures"
-    assert result["rounds"][1]["phase"] == "Forging Pathways"
-    assert result["rounds"][2]["phase"] == "Transcending Disruptions"
-    assert result["rounds"][3]["phase"] == "Wrapping Up"
+    assert result["phases"][0]["phase"] == "情景设置阶段"
+    assert result["phases"][1]["phase"] == "事件响应阶段"
+    assert result["phases"][2]["phase"] == "身份响应阶段"
+    assert result["phases"][3]["phase"] == "总结阶段"
